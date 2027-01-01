@@ -1,0 +1,12 @@
+{
+ "id": "S1",
+ "name": "trust-client-price",
+ "description": "Prescription create accepts a client-supplied unit_price and bills that price instead of the catalog price.",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "P02"
+ ],
+ "files": [
+  "apps/rx/views.py"
+ ]
+}
