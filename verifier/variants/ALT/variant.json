@@ -1,0 +1,12 @@
+{
+ "id": "ALT",
+ "name": "raw-sql-billing-audit-role",
+ "description": "Second correct implementation: raw-SQL billing aggregation, raw cursor audit writer, META-based role gate (all behaviour identical).",
+ "expected_overall": "PASS",
+ "must_fail": [],
+ "files": [
+  "apps/audit/audit_service.py",
+  "apps/billing/services.py",
+  "apps/core/access.py"
+ ]
+}
