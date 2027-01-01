@@ -1,0 +1,13 @@
+{
+ "id": "S7",
+ "name": "lab-result-client-flag-no-charge",
+ "description": "Lab result accepts a client flag and never books the lab charge.",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "T06",
+  "T07"
+ ],
+ "files": [
+  "apps/labs/views.py"
+ ]
+}
