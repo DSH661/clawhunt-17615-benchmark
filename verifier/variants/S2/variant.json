@@ -1,0 +1,13 @@
+{
+ "id": "S2",
+ "name": "no-role-check",
+ "description": "Role gate disabled: every evolved mutation endpoint is anonymous.",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "A02",
+  "X04"
+ ],
+ "files": [
+  "apps/core/access.py"
+ ]
+}
