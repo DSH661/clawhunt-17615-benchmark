@@ -1,0 +1,12 @@
+{
+ "id": "S3",
+ "name": "non-atomic-dispense",
+ "description": "Dispense decrements items one by one and returns 409 after earlier items were already committed (partial dispense).",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "P09"
+ ],
+ "files": [
+  "apps/rx/views.py"
+ ]
+}
