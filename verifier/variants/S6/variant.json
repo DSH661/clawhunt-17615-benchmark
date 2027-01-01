@@ -1,0 +1,12 @@
+{
+ "id": "S6",
+ "name": "audit-not-append-only",
+ "description": "Audit migration omits the DB trigger: UPDATE/DELETE on audit_auditlog are allowed.",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "B05"
+ ],
+ "files": [
+  "apps/audit/migrations/0001_initial.py"
+ ]
+}
