@@ -1,0 +1,12 @@
+{
+ "id": "S5",
+ "name": "bill-ignores-modules",
+ "description": "Bill only includes booking charges and drops rx/labs charges from totals and lines.",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "B02"
+ ],
+ "files": [
+  "apps/billing/services.py"
+ ]
+}
