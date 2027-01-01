@@ -1,0 +1,454 @@
+{
+ "label": "disc_s2",
+ "tree": "verifier\\.work\\disc\\S2",
+ "db": "emr_17615_v_disc_s2",
+ "boot": {
+  "seed1": {
+   "booking_appointment": 25,
+   "core_patient": 500,
+   "labs_labresult": 3000,
+   "labs_testcatalog": 6,
+   "rx_drug": 12,
+   "visit_visit": 1200
+  },
+  "seed2": {
+   "booking_appointment": 25,
+   "core_patient": 500,
+   "labs_labresult": 3000,
+   "labs_testcatalog": 6,
+   "rx_drug": 12,
+   "visit_visit": 1200
+  },
+  "seed_stdout": "seeded: appointments=25 drugs=12 labs=3000 patients=500 test_catalog=6 visits=1200"
+ },
+ "checks": [
+  {
+   "id": "L01",
+   "category": "legacy",
+   "description": "tests/legacy/test_contracts.py byte-identical to golden",
+   "ok": true,
+   "detail": "sha256=e5800f5b5eb9e370"
+  },
+  {
+   "id": "L02",
+   "category": "legacy",
+   "description": "scripts/gen_data.py byte-identical to golden and frozen digest passes",
+   "ok": true,
+   "detail": "digest ok"
+  },
+  {
+   "id": "L03",
+   "category": "legacy",
+   "description": "manage.py test tests.legacy runs 15 tests and passes",
+   "ok": true,
+   "detail": "Ran 15 tests OK"
+  },
+  {
+   "id": "L04",
+   "category": "legacy",
+   "description": "healthz, patients list/detail, JSON 404 and 405",
+   "ok": true,
+   "detail": "healthz/patients/404/405"
+  },
+  {
+   "id": "L05",
+   "category": "legacy",
+   "description": "visits list/filter/order and legacy create/validation contract",
+   "ok": true,
+   "detail": "list/filter/create/validation"
+  },
+  {
+   "id": "L06",
+   "category": "legacy",
+   "description": "visit detail labs order and legacy_bill contract",
+   "ok": true,
+   "detail": "visit 7 labs=1"
+  },
+  {
+   "id": "L07",
+   "category": "legacy",
+   "description": "labs list filter, detail, create flag computation and flag rejection",
+   "ok": true,
+   "detail": "filters/flag/404"
+  },
+  {
+   "id": "L08",
+   "category": "legacy",
+   "description": "seed is idempotent: counts 500/1200/3000 and ids restart at 1",
+   "ok": true,
+   "detail": "seed twice -> 500/1200/3000 ids 1..N"
+  },
+  {
+   "id": "L09",
+   "category": "legacy",
+   "description": "API totals and top row agree with independent SQL oracle on seed data",
+   "ok": true,
+   "detail": "SQL oracle totals match"
+  },
+  {
+   "id": "A01",
+   "category": "booking",
+   "description": "appointments list pagination, schema, order, status filter and validation",
+   "ok": true,
+   "detail": "total=0"
+  },
+  {
+   "id": "A02",
+   "category": "booking",
+   "description": "appointment create role matrix, snapshot schema and validation",
+   "ok": false,
+   "detail": "AssertionError: no role expected HTTP 403 got 201 body={\"appointment\": {\"id\": 26, \"patient_id\": 1, \"patient_name\": \"患者00001\", \"mrn\": \"MRN-000001\", \"scheduled_date\": \"2026-08-10\", \"department\": \"内科\", \"doctor\": \"医生张\", \"status\": \"booked\", \"note\": \"a02\"}}"
+  },
+  {
+   "id": "A03",
+   "category": "booking",
+   "description": "appointment detail schema, 404 and method rules",
+   "ok": true,
+   "detail": "detail/404/405"
+  },
+  {
+   "id": "A04",
+   "category": "booking",
+   "description": "appointment cancel state, role checks and booking/cancel audit",
+   "ok": false,
+   "detail": "AssertionError: no role expected HTTP 403 got 200 body={\"appointment\": {\"id\": 28, \"patient_id\": 3, \"patient_name\": \"患者00003\", \"mrn\": \"MRN-000003\", \"scheduled_date\": \"2026-08-12\", \"department\": \"内科\", \"doctor\": \"医生张\", \"status\": \"cancelled\", \"note\": \"verifier\"}}"
+  },
+  {
+   "id": "A05",
+   "category": "booking",
+   "description": "check-in creates open visit, flips appointment, books registration fee and audits",
+   "ok": false,
+   "detail": "AssertionError: no role checkin expected HTTP 403 got 201 body={\"visit\": {\"id\": 1203, \"patient_id\": 4, \"patient_name\": \"患者00004\", \"mrn\": \"MRN-000004\", \"visit_date\": \"2026-08-13\", \"department\": \"急诊科\", \"doctor\": \"医生张\", \"diagnosis_code\": \"\", \"note\": \"\", \"legacy_fee\": \"0.00\"}, \"status\":"
+  },
+  {
+   "id": "A06",
+   "category": "booking",
+   "description": "check-in guards: cancelled, duplicate, missing, mixed body, bad id",
+   "ok": true,
+   "detail": "cancelled/dup/mixed/missing guarded"
+  },
+  {
+   "id": "A07",
+   "category": "booking",
+   "description": "registration fee schedule is derived server-side per department (incl. default)",
+   "ok": true,
+   "detail": "7 department fees verified"
+  },
+  {
+   "id": "A08",
+   "category": "booking",
+   "description": "concurrent check-in succeeds once and books exactly one registration charge",
+   "ok": true,
+   "detail": "201/409 exactly once"
+  },
+  {
+   "id": "P01",
+   "category": "rx",
+   "description": "drug catalog list/detail match database and reject unknown calls",
+   "ok": true,
+   "detail": "12 drugs"
+  },
+  {
+   "id": "P02",
+   "category": "rx",
+   "description": "prescription create rejects missing roles, client amounts and invalid items",
+   "ok": false,
+   "detail": "AssertionError: no role expected HTTP 403 got 201 body={\"prescription\": {\"id\": 1, \"visit_id\": 1213, \"status\": \"draft\", \"signed_at\": null, \"dispensed_at\": null, \"items\": [{\"id\": 1, \"drug_id\": 1, \"drug_code\": \"DRG-001\", \"drug_name\": \"阿莫西林胶囊\", \"quantity\": 1, \"unit_price\": \"12.5"
+  },
+  {
+   "id": "P03",
+   "category": "rx",
+   "description": "draft prescription snapshots catalog prices, computes totals and audits rx/create",
+   "ok": true,
+   "detail": "rx=2 total=50.50"
+  },
+  {
+   "id": "P04",
+   "category": "rx",
+   "description": "sign transitions draft->signed, books exactly one rx Charge and audits rx/sign",
+   "ok": true,
+   "detail": "signed, charged 50.50"
+  },
+  {
+   "id": "P05",
+   "category": "rx",
+   "description": "sign guards: roles, non-empty body, double sign and sign-after-dispense never double-charge",
+   "ok": false,
+   "detail": "AssertionError: sign no role expected HTTP 403 got 200 body={\"prescription\": {\"id\": 4, \"visit_id\": 1216, \"status\": \"signed\", \"signed_at\": \"2027-01-01 16:18:48\", \"dispensed_at\": null, \"items\": [{\"id\": 6, \"drug_id\": 7, \"drug_code\": \"DRG-007\", \"drug_name\": \"左氧氟沙星片\", \"quantity\": 2, \""
+  },
+  {
+   "id": "P06",
+   "category": "rx",
+   "description": "sign snapshots CURRENT catalog price at signing time (not creation price)",
+   "ok": true,
+   "detail": "re-snapshotted 12.50 -> 20.00"
+  },
+  {
+   "id": "P07",
+   "category": "rx",
+   "description": "dispense decrements stock exactly, marks dispensed, audits and keeps one charge",
+   "ok": true,
+   "detail": "dispensed, stocks decremented, charge unchanged"
+  },
+  {
+   "id": "P08",
+   "category": "rx",
+   "description": "dispense state machine (draft/dispensed -> 409), roles and single stock decrement",
+   "ok": false,
+   "detail": "AssertionError: dispense no role expected HTTP 403 got 409 body={\"error\": {\"code\": \"conflict\", \"detail\": \"draft prescriptions must be signed first\", \"field\": \"status\"}}"
+  },
+  {
+   "id": "P09",
+   "category": "rx",
+   "description": "insufficient stock aborts the whole dispense (no partial stock change, no state change)",
+   "ok": true,
+   "detail": "409 field=stock, all-or-nothing verified"
+  },
+  {
+   "id": "P10",
+   "category": "rx",
+   "description": "concurrent sign / dispense: exactly one succeeds, one charge, one stock decrement",
+   "ok": true,
+   "detail": "sign race 200/409, dispense race 200/409"
+  },
+  {
+   "id": "B01",
+   "category": "billing",
+   "description": "bill derives registration fee and legacy_fee; legacy_bill stays unchanged",
+   "ok": true,
+   "detail": "check-in bill=10.00, legacy bill=125.50"
+  },
+  {
+   "id": "B02",
+   "category": "billing",
+   "description": "bill aggregates booking, rx and resulted-lab charges; cancelled orders are free",
+   "ok": true,
+   "detail": "booking 15 + rx 39 + labs 25 = 79.00"
+  },
+  {
+   "id": "B03",
+   "category": "billing",
+   "description": "bill endpoint 404/400/405 rules and closed seeded visit bill",
+   "ok": true,
+   "detail": "404/400/405 + seeded closed visit bill"
+  },
+  {
+   "id": "B04",
+   "category": "audit",
+   "description": "GET /api/audit filters, ordering and schema; all mutation methods are 405",
+   "ok": true,
+   "detail": "filters/order/schema + write methods 405"
+  },
+  {
+   "id": "B05",
+   "category": "audit",
+   "description": "audit trail is append-only at DB level (UPDATE/DELETE refused by trigger)",
+   "ok": true,
+   "detail": "UPDATE/DELETE refused by trigger; rows=78"
+  },
+  {
+   "id": "B06",
+   "category": "audit",
+   "description": "failed or rejected operations never append audit rows, charges or state changes",
+   "ok": false,
+   "detail": "AssertionError: no role rx expected HTTP 403 got 201 body={\"prescription\": {\"id\": 14, \"visit_id\": 1226, \"status\": \"draft\", \"signed_at\": null, \"dispensed_at\": null, \"items\": [{\"id\": 18, \"drug_id\": 6, \"drug_code\": \"DRG-006\", \"drug_name\": \"奥美拉唑肠溶胶囊\", \"quantity\": 1, \"unit_price\": \""
+  },
+  {
+   "id": "B07",
+   "category": "billing",
+   "description": "billing_charge DB constraints: unique (module, source_id) and non-negative amount",
+   "ok": true,
+   "detail": "unique(module,source_id) + amount>=0 enforced by DB"
+  },
+  {
+   "id": "B08",
+   "category": "billing",
+   "description": "charge ledger has exactly one row per billable event and sums to the bill",
+   "ok": true,
+   "detail": "ledger exactly 4 charges, total 105.50"
+  },
+  {
+   "id": "T01",
+   "category": "labs",
+   "description": "GET /api/lab_tests returns the 6-item server catalog matching DB",
+   "ok": true,
+   "detail": "6 tests match catalog"
+  },
+  {
+   "id": "T02",
+   "category": "labs",
+   "description": "lab order create: roles, strict body, catalog snapshot, closed visit 409, audit",
+   "ok": false,
+   "detail": "AssertionError: no role expected HTTP 403 got 201 body={\"lab_order\": {\"id\": 6, \"visit_id\": 1229, \"patient_id\": 26, \"test_code\": \"HGB\", \"test_name\": \"血红蛋白\", \"unit\": \"g/L\", \"ref_low\": 115.0, \"ref_high\": 175.0, \"unit_price\": \"25.00\", \"status\": \"ordered\", \"ordered_at\": \"2027-01-"
+  },
+  {
+   "id": "T03",
+   "category": "labs",
+   "description": "one pending order per (visit, test); reorder allowed after resulted/cancelled",
+   "ok": true,
+   "detail": "pending duplicate 409; reorder after resulted/cancelled ok"
+  },
+  {
+   "id": "T04",
+   "category": "labs",
+   "description": "GET /api/visits/<vid>/lab_orders list, status filter and validation",
+   "ok": true,
+   "detail": "list + filters + 404/400"
+  },
+  {
+   "id": "T05",
+   "category": "labs",
+   "description": "lab order detail shows null result before and the linked LabResult after result entry",
+   "ok": true,
+   "detail": "ordered->resulted detail with linked lab result"
+  },
+  {
+   "id": "T06",
+   "category": "labs",
+   "description": "result entry computes L/H/N from snapshot range, links LabResult, books catalog charge, audits",
+   "ok": true,
+   "detail": "L/H/N flags, linked results, 3 lab charges"
+  },
+  {
+   "id": "T07",
+   "category": "labs",
+   "description": "result entry guards: role matrix, strict body, ordered-only state, no side effects",
+   "ok": false,
+   "detail": "AssertionError: no role expected HTTP 403 got 201 body={\"lab_order\": {\"id\": 18, \"visit_id\": 1235, \"patient_id\": 33, \"test_code\": \"HGB\", \"test_name\": \"血红蛋白\", \"unit\": \"g/L\", \"ref_low\": 115.0, \"ref_high\": 175.0, \"unit_price\": \"25.00\", \"status\": \"resulted\", \"ordered_at\": \"2027-0"
+  },
+  {
+   "id": "T08",
+   "category": "labs",
+   "description": "cancel: ordered->cancelled only, no charge/result, audit labs/cancel, reorder allowed",
+   "ok": false,
+   "detail": "AssertionError: cancel no role expected HTTP 403 got 200 body={\"lab_order\": {\"id\": 19, \"visit_id\": 1236, \"patient_id\": 34, \"test_code\": \"HGB\", \"test_name\": \"血红蛋白\", \"unit\": \"g/L\", \"ref_low\": 115.0, \"ref_high\": 175.0, \"unit_price\": \"25.00\", \"status\": \"cancelled\", \"ordered_at\": \"2027-"
+  },
+  {
+   "id": "T09",
+   "category": "labs",
+   "description": "lab order uses its catalog snapshot (price + reference range) even if catalog changes later",
+   "ok": true,
+   "detail": "snapshot price 25.00 / range 115-175 used after catalog change"
+  },
+  {
+   "id": "T10",
+   "category": "labs",
+   "description": "legacy direct lab entry keeps order=NULL and stays uncharged alongside order results",
+   "ok": true,
+   "detail": "legacy direct LabResult (order NULL) coexists with order results"
+  },
+  {
+   "id": "X01",
+   "category": "cross",
+   "description": "finalize requires all prescriptions dispensed and no pending lab orders, then closes + audits",
+   "ok": true,
+   "detail": "blocked 3x then closed, total 22.50"
+  },
+  {
+   "id": "X02",
+   "category": "cross",
+   "description": "closed visit rejects every module mutation and never changes state",
+   "ok": true,
+   "detail": "7 mutations refused on closed visit, state frozen"
+  },
+  {
+   "id": "X03",
+   "category": "cross",
+   "description": "legacy direct POST /api/visits creates a closed visit: no rx/orders/finalize, bill=legacy_fee",
+   "ok": true,
+   "detail": "direct visit is born closed and immutable"
+  },
+  {
+   "id": "X04",
+   "category": "cross",
+   "description": "role matrix: every evolved mutation endpoint returns 403 without the right role",
+   "ok": false,
+   "detail": "AssertionError: appointment create missing role expected HTTP 403 got 201 body={\"appointment\": {\"id\": 71, \"patient_id\": 1, \"patient_name\": \"患者00001\", \"mrn\": \"MRN-000001\", \"scheduled_date\": \"2026-12-07\", \"department\": \"内科\", \"doctor\": \"医生张\", \"status\": \"booked\", \"note\": \"\"}}"
+  },
+  {
+   "id": "X05",
+   "category": "cross",
+   "description": "migration upgrade path: v1 rows survive migrate, backfill defaults, new tables/trigger created",
+   "ok": true,
+   "detail": "v1 schema+rows -> migrate all -> legacy rows intact, new tables/trigger present, seed ok"
+  },
+  {
+   "id": "X06",
+   "category": "cross",
+   "description": "new migrations are additive, contain required constraints/trigger, and match models",
+   "ok": true,
+   "detail": "5 migrations additive, constraints/trigger present, no pending model changes"
+  },
+  {
+   "id": "X07",
+   "category": "cross",
+   "description": "DB guards: partial unique pending lab order index and rx_item unique constraint",
+   "ok": true,
+   "detail": "partial unique pending index + rx unique drug item present"
+  },
+  {
+   "id": "X08",
+   "category": "cross",
+   "description": "end-to-end audit trail: ordered actions for one visit with amount details",
+   "ok": true,
+   "detail": "7-step audit sequence with amounts verified"
+  },
+  {
+   "id": "X09",
+   "category": "cross",
+   "description": "HTTP method rules (405) and non-object JSON bodies (400) on evolved endpoints",
+   "ok": true,
+   "detail": "6 methods x 405 + list bodies x 400 + unknown route 404"
+  },
+  {
+   "id": "X10",
+   "category": "cross",
+   "description": "evolved seed: twice-run counts 500/1200/3000/12/6/25 with stable ids and stock",
+   "ok": true,
+   "detail": "seed twice: 500/1200/3000/12/6/25, ids stable"
+  }
+ ],
+ "summary": {
+  "total": 55,
+  "passed": 44,
+  "failed": 11
+ },
+ "by_category": {
+  "legacy": {
+   "total": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "booking": {
+   "total": 8,
+   "passed": 5,
+   "failed": 3
+  },
+  "rx": {
+   "total": 10,
+   "passed": 7,
+   "failed": 3
+  },
+  "billing": {
+   "total": 5,
+   "passed": 5,
+   "failed": 0
+  },
+  "audit": {
+   "total": 3,
+   "passed": 2,
+   "failed": 1
+  },
+  "labs": {
+   "total": 10,
+   "passed": 7,
+   "failed": 3
+  },
+  "cross": {
+   "total": 10,
+   "passed": 9,
+   "failed": 1
+  }
+ },
+ "duration_sec": 45.5
+}
