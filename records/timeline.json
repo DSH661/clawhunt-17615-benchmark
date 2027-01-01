@@ -1,0 +1,115 @@
+{
+ "task_id": "17615",
+ "generated_at": "2027-01-01T17:00:26Z",
+ "stages": [
+  {
+   "stage": "M1_initial_baseline",
+   "description": "v1 基线（initial）补全并 15/15 遗留测试通过；seed 幂等修复",
+   "artifact": "task/initial/scripts/seed.py",
+   "completed_at": "2027-01-01T16:11:45Z",
+   "epoch": 1798819905.8,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M1_spec_docs",
+   "description": "TASK.md + docs/{BASELINE,changes,repro}.md 完成",
+   "artifact": "task/docs/changes.md",
+   "completed_at": "2027-01-01T16:16:04Z",
+   "epoch": 1798820164.8,
+   "elapsed_from_prev_s": 259.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M2_R1_booking_visit",
+   "description": "R1 booking + 签到/挂号费/finalize/bill（visit views/models/migration）",
+   "artifact": "solution/reference/apps/visit/views.py",
+   "completed_at": "2027-01-01T15:59:03Z",
+   "epoch": 1798819143.3,
+   "elapsed_from_prev_s": -1021.6,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M3_R2_rx_billing_audit",
+   "description": "R2 rx/billing/audit 模块与迁移（触发器/约束）",
+   "artifact": "solution/reference/apps/billing/services.py",
+   "completed_at": "2027-01-01T15:58:20Z",
+   "epoch": 1798819100.8,
+   "elapsed_from_prev_s": -42.4,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M4_R3_labs_finalize",
+   "description": "R3 labs 目录/开单/结果/取消 + 迁移 0002",
+   "artifact": "solution/reference/apps/labs/migrations/0002_evolution_r3.py",
+   "completed_at": "2027-01-01T16:00:17Z",
+   "epoch": 1798819217.4,
+   "elapsed_from_prev_s": 116.5,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_verifier",
+   "description": "55 项独立黑盒 verifier 完成，reference 55/55 PASS，initial 9/55",
+   "artifact": "verifier/report.json",
+   "completed_at": "2027-01-01T16:35:20Z",
+   "epoch": 1798821320.5,
+   "elapsed_from_prev_s": 2103.1,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_discrimination",
+   "description": "9 变体判别（ALT + S1-S8）完成",
+   "artifact": "verifier/discrimination-report.json",
+   "completed_at": "2027-01-01T16:24:18Z",
+   "epoch": 1798820658.2,
+   "elapsed_from_prev_s": -662.3,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_mutation",
+   "description": "12 逻辑变异体全部 killed",
+   "artifact": "verifier/mutation-report.json",
+   "completed_at": "2027-01-01T16:34:00Z",
+   "epoch": 1798821240.8,
+   "elapsed_from_prev_s": 582.6,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "D_docs_tools",
+   "description": "DESIGN/BENCHMARKS/README/LICENSE/SOURCES/THIRD-PARTY/UNIQUENESS/rubric/tools 完成",
+   "artifact": "rubric.json",
+   "completed_at": "2027-01-01T16:17:56Z",
+   "epoch": 1798820276.8,
+   "elapsed_from_prev_s": -964.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "D_milestones",
+   "description": "里程碑 M1-M5 + DAG + 5 检查点脚本",
+   "artifact": "milestones/checkpoints/checkpoint_m5.py",
+   "completed_at": "2027-01-01T16:18:16Z",
+   "epoch": 1798820297.0,
+   "elapsed_from_prev_s": 20.2,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "D_trial_audit",
+   "description": "模型试做 + 反作弊审计记录",
+   "artifact": "trial/trial.json",
+   "completed_at": "2027-01-01T16:59:26Z",
+   "epoch": 1798822766.8,
+   "elapsed_from_prev_s": 2469.8,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "D_patch",
+   "description": "reference-solution.patch + solve.sh/test.sh/task.toml/instruction.md",
+   "artifact": "solution/reference-solution.patch",
+   "completed_at": "2027-01-01T16:20:11Z",
+   "epoch": 1798820411.4,
+   "elapsed_from_prev_s": -2355.4,
+   "wait_seconds": 0.0
+  }
+ ],
+ "notes": "timestamps are real artifact mtimes (UTC) captured on the authoring host; wait_seconds: intentional waits were runserver health polling (<= 1 s per verifier boot) and pg.lock waits."
+}
