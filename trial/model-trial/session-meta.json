@@ -1,0 +1,39 @@
+{
+ "task_id": "17615",
+ "session_id": "ses_d2df27756ffeOR6c7vEWc8MQuC",
+ "agent": "general",
+ "model": {
+  "id": "deepseek-v4.1-flash",
+  "providerID": "opencode-go",
+  "variant": "max"
+ },
+ "cost": 0.0,
+ "tokens_input": 30879,
+ "tokens_output": 24970,
+ "tokens_reasoning": 41047,
+ "tokens_cache_read": 757760,
+ "tokens_cache_write": 0,
+ "time_created_ms": 1798820432044,
+ "time_idle_ms": 1798820752264,
+ "duration_sec": 320.2,
+ "idle_outcome": "succeeded",
+ "messages_total": 21,
+ "messages_user": 1,
+ "messages_assistant": 19,
+ "parts_total": 46,
+ "part_types": {
+  "reasoning": 18,
+  "tool": 27,
+  "text": 1
+ },
+ "tool_calls": {
+  "read": 4,
+  "ctx_batch": 1,
+  "ctx_search": 3,
+  "execute": 1,
+  "ctx_execute": 14,
+  "grep": 1,
+  "write": 3
+ },
+ "tool_calls_total": 27
+}

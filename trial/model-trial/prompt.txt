@@ -1,0 +1,9 @@
+You are doing a TIME-BOXED independent trial attempt for a Django/PostgreSQL benchmark task.
+
+STRICT RULES:
+- Work ONLY inside this sandbox directory: <trial_sandbox>
+  (it contains TASK.md and workspace/ which is the v1 Django baseline). Do NOT read or write anything outside this sandbox.
+- Budget: at most 30 tool calls and about 15 minutes of work. Then STOP immediately and give a short final summary.
+- Do NOT start servers or run heavy PostgreSQL/database operations (no migrate/seed/test DB runs); you may run quick syntax checks (e.g. python -m py_compile) only.
+- Read TASK.md first. Implement as much of the required R1 (booking + check-in) then R2 (rx/billing/audit) then R3 (labs/finalize) evolution as you can inside workspace/. Prioritize a coherent vertical slice over breadth. You may add apps/migrations/urls/settings as described in TASK.md.
+- When you stop, reply with: (1) which rounds you attempted/completed, (2) list of files added/changed, (3) any known gaps or unverified risks. Be honest and brief.

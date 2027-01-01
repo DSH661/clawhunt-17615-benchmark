@@ -1,0 +1,1467 @@
+--- /dev/null
++++ b/apps/audit/apps.py
+@@ -0,0 +1,6 @@
++from django.apps import AppConfig
++
++
++class AuditConfig(AppConfig):
++    default_auto_field = "django.db.models.BigAutoField"
++    name = "apps.audit"
+--- /dev/null
++++ b/apps/audit/migrations/0001_initial.py
+@@ -0,0 +1,39 @@
++# Generated for EMR benchmark #17615 (R2 append-only audit log).
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++    initial = True
++
++    dependencies = []
++
++    operations = [
++        migrations.CreateModel(
++            name="AuditLog",
++            fields=[
++                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
++                ("module", models.CharField(max_length=32)),
++                ("action", models.CharField(max_length=32)),
++                ("entity", models.CharField(max_length=32)),
++                ("entity_id", models.BigIntegerField()),
++                ("visit_id", models.BigIntegerField(blank=True, null=True)),
++                ("details", models.JSONField(default=dict)),
++                ("created_at", models.DateTimeField(auto_now_add=True)),
++            ],
++            options={
++                "indexes": [
++                    models.Index(fields=["module", "action"], name="audit_module_action_idx"),
++                    models.Index(fields=["entity", "entity_id"], name="audit_entity_idx"),
++                    models.Index(fields=["visit_id"], name="audit_visit_idx"),
++                ],
++            },
++        ),
++        migrations.RunSQL(
++            sql="CREATE OR REPLACE FUNCTION audit_auditlog_append_only() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION USING MESSAGE = 'audit_auditlog is append-only: ' || TG_OP || ' is not allowed'; END; $$ LANGUAGE plpgsql;",
++            reverse_sql="DROP FUNCTION IF EXISTS audit_auditlog_append_only();",
++        ),
++        migrations.RunSQL(
++            sql="CREATE TRIGGER audit_auditlog_no_update_delete BEFORE UPDATE OR DELETE ON audit_auditlog FOR EACH ROW EXECUTE FUNCTION audit_auditlog_append_only();",
++            reverse_sql="DROP TRIGGER IF EXISTS audit_auditlog_no_update_delete ON audit_auditlog;",
++        ),
++    ]
+--- /dev/null
++++ b/apps/audit/models.py
+@@ -0,0 +1,19 @@
++# -*- coding: utf-8 -*-
++from django.db import models
++
++
++class AuditLog(models.Model):
++    module = models.CharField(max_length=32)
++    action = models.CharField(max_length=32)
++    entity = models.CharField(max_length=32)
++    entity_id = models.BigIntegerField()
++    visit_id = models.BigIntegerField(null=True, blank=True)
++    details = models.JSONField(default=dict)
++    created_at = models.DateTimeField(auto_now_add=True)
++
++    class Meta:
++        indexes = [
++            models.Index(fields=["module", "action"], name="audit_module_action_idx"),
++            models.Index(fields=["entity", "entity_id"], name="audit_entity_idx"),
++            models.Index(fields=["visit_id"], name="audit_visit_idx"),
++        ]
+--- /dev/null
++++ b/apps/audit/views.py
+@@ -0,0 +1,45 @@
++# -*- coding: utf-8 -*-
++from django.http import JsonResponse
++
++from apps.common import err, fmt_dt, parse_pos_int, reject_query
++
++from .models import AuditLog
++
++ALLOWED = ("module", "action", "entity", "entity_id", "visit_id", "page", "page_size")
++
++
++def audit_dict(a):
++    return {"id": a.id, "module": a.module, "action": a.action, "entity": a.entity,
++            "entity_id": a.entity_id, "visit_id": a.visit_id, "details": a.details,
++            "created_at": fmt_dt(a.created_at)}
++
++
++def audit_log(request):
++    if request.method != "GET":
++        return err("method_not_allowed", None, "use GET", 405)
++    e = reject_query(request, ALLOWED)
++    if e:
++        return e
++    page, e = parse_pos_int(request.GET.get("page"), "page", 1, 1, 1000000)
++    if e:
++        return e
++    page_size, e = parse_pos_int(request.GET.get("page_size"), "page_size", 20, 1, 100)
++    if e:
++        return e
++    qs = AuditLog.objects.all()
++    for fname in ("module", "action", "entity"):
++        value = request.GET.get(fname)
++        if value is not None:
++            if not value:
++                return err("invalid_parameter", fname, "must not be empty", 400)
++            qs = qs.filter(**{fname: value})
++    for fname in ("entity_id", "visit_id"):
++        value, e = parse_pos_int(request.GET.get(fname), fname, None, 1, 10**12)
++        if e:
++            return e
++        if value is not None:
++            qs = qs.filter(**{fname: value})
++    total = qs.count()
++    rows = list(qs.order_by("-id")[(page - 1) * page_size: page * page_size])
++    return JsonResponse({"items": [audit_dict(a) for a in rows], "page": page,
++                         "page_size": page_size, "total": total})
+--- /dev/null
++++ b/apps/billing/apps.py
+@@ -0,0 +1,6 @@
++from django.apps import AppConfig
++
++
++class BillingConfig(AppConfig):
++    default_auto_field = "django.db.models.BigAutoField"
++    name = "apps.billing"
+--- /dev/null
++++ b/apps/billing/migrations/0001_initial.py
+@@ -0,0 +1,32 @@
++# Generated for EMR benchmark #17615 (R2 charges).
++from django.db import migrations, models
++import django.db.models.deletion
++
++
++class Migration(migrations.Migration):
++    initial = True
++
++    dependencies = [
++        ("visit", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name="Charge",
++            fields=[
++                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
++                ("patient_id", models.BigIntegerField()),
++                ("module", models.CharField(max_length=16)),
++                ("source_id", models.BigIntegerField()),
++                ("amount", models.DecimalField(decimal_places=2, max_digits=12)),
++                ("created_at", models.DateTimeField(auto_now_add=True)),
++                ("visit", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="charges", to="visit.visit")),
++            ],
++            options={
++                "constraints": [
++                    models.UniqueConstraint(fields=("module", "source_id"), name="uniq_charge_module_source"),
++                    models.CheckConstraint(condition=models.Q(("amount__gte", 0)), name="charge_amount_non_negative"),
++                ],
++            },
++        ),
++    ]
+--- /dev/null
++++ b/apps/billing/models.py
+@@ -0,0 +1,17 @@
++# -*- coding: utf-8 -*-
++from django.db import models
++
++
++class Charge(models.Model):
++    visit = models.ForeignKey("visit.Visit", on_delete=models.CASCADE, related_name="charges")
++    patient_id = models.BigIntegerField()
++    module = models.CharField(max_length=16)
++    source_id = models.BigIntegerField()
++    amount = models.DecimalField(max_digits=12, decimal_places=2)
++    created_at = models.DateTimeField(auto_now_add=True)
++
++    class Meta:
++        constraints = [
++            models.UniqueConstraint(fields=["module", "source_id"], name="uniq_charge_module_source"),
++            models.CheckConstraint(condition=models.Q(amount__gte=0), name="charge_amount_non_negative"),
++        ]
+--- /dev/null
++++ b/apps/billing/views.py
+@@ -0,0 +1,51 @@
++# -*- coding: utf-8 -*-
++from decimal import Decimal
++
++from django.http import JsonResponse
++
++from apps.common import err, money, reject_query
++from apps.visit.models import Visit
++
++from .models import Charge
++
++
++def visit_bill(request, vid):
++    if request.method != "GET":
++        return err("method_not_allowed", None, "use GET", 405)
++    e = reject_query(request)
++    if e:
++        return e
++    try:
++        visit = Visit.objects.get(id=vid)
++    except Visit.DoesNotExist:
++        return err("not_found", "visit_id", "visit not found", 404)
++    charges = list(Charge.objects.filter(visit_id=visit.id).order_by("id"))
++    zero = Decimal("0.00")
++    registration_fee = zero
++    rx_total = zero
++    labs_total = zero
++    charges_total = zero
++    out = []
++    for c in charges:
++        charges_total += c.amount
++        if c.module == "booking":
++            registration_fee += c.amount
++        elif c.module == "rx":
++            rx_total += c.amount
++        elif c.module == "labs":
++            labs_total += c.amount
++        out.append({"id": c.id, "module": c.module, "source_id": c.source_id, "amount": money(c.amount)})
++    total = visit.legacy_fee + charges_total
++    return JsonResponse({
++        "visit_id": visit.id,
++        "patient_id": visit.patient_id,
++        "status": visit.status,
++        "legacy_fee": money(visit.legacy_fee),
++        "registration_fee": money(registration_fee),
++        "rx_total": money(rx_total),
++        "labs_total": money(labs_total),
++        "charges_total": money(charges_total),
++        "total": money(total),
++        "charge_count": len(charges),
++        "charges": out,
++    })
+--- /dev/null
++++ b/apps/booking/apps.py
+@@ -0,0 +1,6 @@
++from django.apps import AppConfig
++
++
++class BookingConfig(AppConfig):
++    default_auto_field = "django.db.models.BigAutoField"
++    name = "apps.booking"
+--- /dev/null
++++ b/apps/booking/migrations/0001_initial.py
+@@ -0,0 +1,33 @@
++# Generated for EMR benchmark #17615 (R1 booking).
++from django.db import migrations, models
++import django.db.models.deletion
++
++
++class Migration(migrations.Migration):
++    initial = True
++
++    dependencies = [
++        ("core", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name="Appointment",
++            fields=[
++                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
++                ("scheduled_date", models.DateField()),
++                ("department", models.CharField(max_length=32)),
++                ("doctor", models.CharField(max_length=32)),
++                ("status", models.CharField(default="booked", max_length=16)),
++                ("note", models.TextField(blank=True, default="")),
++                ("created_at", models.DateTimeField(auto_now_add=True)),
++                ("patient", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="appointments", to="core.patient")),
++            ],
++            options={
++                "indexes": [
++                    models.Index(fields=["-scheduled_date", "-id"], name="booking_sched_idx"),
++                    models.Index(fields=["patient", "-scheduled_date"], name="booking_patient_idx"),
++                ],
++            },
++        ),
++    ]
+--- /dev/null
++++ b/apps/booking/models.py
+@@ -0,0 +1,18 @@
++# -*- coding: utf-8 -*-
++from django.db import models
++
++
++class Appointment(models.Model):
++    patient = models.ForeignKey("core.Patient", on_delete=models.CASCADE, related_name="appointments")
++    scheduled_date = models.DateField()
++    department = models.CharField(max_length=32)
++    doctor = models.CharField(max_length=32)
++    status = models.CharField(max_length=16, default="booked")
++    note = models.TextField(blank=True, default="")
++    created_at = models.DateTimeField(auto_now_add=True)
++
++    class Meta:
++        indexes = [
++            models.Index(fields=["-scheduled_date", "-id"], name="booking_sched_idx"),
++            models.Index(fields=["patient", "-scheduled_date"], name="booking_patient_idx"),
++        ]
+--- /dev/null
++++ b/apps/booking/views.py
+@@ -0,0 +1,208 @@
++# -*- coding: utf-8 -*-
++import datetime
++from decimal import Decimal
++
++from django.db import IntegrityError, transaction
++from django.http import JsonResponse
++
++from apps.common import (check_keys, err, fmt_dt, is_pos_int, money, parse_body, parse_empty_body,
++                         parse_pos_int, reject_query, require_role, write_audit)
++from apps.core.models import Patient
++
++from .models import Appointment
++
++REGISTRATION_FEES = {
++    "内科": Decimal("10.00"),
++    "儿科": Decimal("10.00"),
++    "外科": Decimal("15.00"),
++    "妇产科": Decimal("15.00"),
++    "骨科": Decimal("15.00"),
++    "急诊科": Decimal("20.00"),
++}
++DEFAULT_REGISTRATION_FEE = Decimal("10.00")
++ROLES = ("reception", "admin")
++STATUSES = ("booked", "checked_in", "cancelled")
++
++
++def registration_fee_for(department):
++    return REGISTRATION_FEES.get((department or "").strip(), DEFAULT_REGISTRATION_FEE)
++
++
++def appointment_dict(a):
++    return {
++        "id": a.id,
++        "patient_id": a.patient_id,
++        "patient_name": a.patient.name,
++        "mrn": a.patient.mrn,
++        "scheduled_date": a.scheduled_date.isoformat(),
++        "department": a.department,
++        "doctor": a.doctor,
++        "status": a.status,
++        "note": a.note,
++        "created_at": fmt_dt(a.created_at),
++    }
++
++
++def appointments(request):
++    if request.method == "GET":
++        return appointments_list(request)
++    if request.method == "POST":
++        return appointment_create(request)
++    return err("method_not_allowed", None, "use GET or POST", 405)
++
++
++def appointments_list(request):
++    allowed = ("page", "page_size", "patient_id", "status")
++    e = reject_query(request, allowed)
++    if e:
++        return e
++    page, e = parse_pos_int(request.GET.get("page"), "page", 1, 1, 1000000)
++    if e:
++        return e
++    page_size, e = parse_pos_int(request.GET.get("page_size"), "page_size", 20, 1, 100)
++    if e:
++        return e
++    qs = Appointment.objects.select_related("patient").all()
++    patient_id, e = parse_pos_int(request.GET.get("patient_id"), "patient_id", None, 1, 10**12)
++    if e:
++        return e
++    if patient_id is not None:
++        qs = qs.filter(patient_id=patient_id)
++    status = request.GET.get("status")
++    if status is not None:
++        if status not in STATUSES:
++            return err("invalid_parameter", "status", "must be booked, checked_in or cancelled", 400)
++        qs = qs.filter(status=status)
++    total = qs.count()
++    rows = list(qs.order_by("-scheduled_date", "-id")[(page - 1) * page_size: page * page_size])
++    return JsonResponse({"items": [appointment_dict(a) for a in rows], "page": page,
++                         "page_size": page_size, "total": total})
++
++
++def appointment_create(request):
++    e = require_role(request, ROLES)
++    if e:
++        return e
++    body, e = parse_body(request)
++    if e:
++        return e
++    e = check_keys(body, ("patient_id", "scheduled_date", "department", "doctor", "note"))
++    if e:
++        return e
++    patient_id = body.get("patient_id")
++    if not is_pos_int(patient_id):
++        return err("invalid_parameter", "patient_id", "must be a positive integer", 400)
++    try:
++        patient = Patient.objects.get(id=patient_id)
++    except Patient.DoesNotExist:
++        return err("not_found", "patient_id", "patient not found", 404)
++    raw_date = body.get("scheduled_date")
++    try:
++        if not isinstance(raw_date, str):
++            raise ValueError
++        scheduled_date = datetime.date.fromisoformat(raw_date)
++    except (TypeError, ValueError):
++        return err("invalid_parameter", "scheduled_date", "must be YYYY-MM-DD", 400)
++    department = body.get("department")
++    if not isinstance(department, str) or not department.strip():
++        return err("invalid_parameter", "department", "required non-empty string", 400)
++    doctor = body.get("doctor")
++    if not isinstance(doctor, str) or not doctor.strip():
++        return err("invalid_parameter", "doctor", "required non-empty string", 400)
++    note = body.get("note", "")
++    if not isinstance(note, str):
++        return err("invalid_parameter", "note", "must be a string", 400)
++    department = department.strip()
++    doctor = doctor.strip()
++    with transaction.atomic():
++        a = Appointment.objects.create(patient=patient, scheduled_date=scheduled_date,
++                                       department=department, doctor=doctor, status="booked", note=note)
++        write_audit("booking", "create", "appointment", a.id, visit_id=None,
++                    details={"patient_id": patient.id, "scheduled_date": scheduled_date.isoformat(),
++                             "department": department, "doctor": doctor})
++    return JsonResponse({"appointment": appointment_dict(a)}, status=201)
++
++
++def appointment_detail(request, aid):
++    if request.method != "GET":
++        return err("method_not_allowed", None, "use GET", 405)
++    e = reject_query(request)
++    if e:
++        return e
++    try:
++        a = Appointment.objects.select_related("patient").get(id=aid)
++    except Appointment.DoesNotExist:
++        return err("not_found", "appointment_id", "appointment not found", 404)
++    return JsonResponse({"appointment": appointment_dict(a)})
++
++
++def appointment_cancel(request, aid):
++    if request.method != "POST":
++        return err("method_not_allowed", None, "use POST", 405)
++    e = require_role(request, ROLES)
++    if e:
++        return e
++    e = parse_empty_body(request)
++    if e:
++        return e
++    with transaction.atomic():
++        try:
++            a = Appointment.objects.select_for_update().select_related("patient").get(id=aid)
++        except Appointment.DoesNotExist:
++            return err("not_found", "appointment_id", "appointment not found", 404)
++        if a.status != "booked":
++            return err("conflict", "status",
++                       "only booked appointments can be cancelled (current: %s)" % a.status, 409)
++        a.status = "cancelled"
++        a.save(update_fields=["status"])
++        write_audit("booking", "cancel", "appointment", a.id, visit_id=None,
++                    details={"patient_id": a.patient_id})
++    return JsonResponse({"appointment": appointment_dict(a)})
++
++
++def check_in(request, body):
++    """POST /api/visits with appointment_id: check in an appointment -> Visit + booking Charge."""
++    from apps.billing.models import Charge
++    from apps.visit.models import Visit
++    from apps.visit.views import visit_dict
++
++    e = require_role(request, ROLES)
++    if e:
++        return e
++    e = check_keys(body, ("appointment_id", "diagnosis_code", "note"))
++    if e:
++        return e
++    appointment_id = body.get("appointment_id")
++    if not is_pos_int(appointment_id):
++        return err("invalid_parameter", "appointment_id", "must be a positive integer", 400)
++    diagnosis_code = body.get("diagnosis_code", "")
++    if not isinstance(diagnosis_code, str):
++        return err("invalid_parameter", "diagnosis_code", "must be a string", 400)
++    note = body.get("note", "")
++    if not isinstance(note, str):
++        return err("invalid_parameter", "note", "must be a string", 400)
++    try:
++        with transaction.atomic():
++            try:
++                appt = Appointment.objects.select_for_update().select_related("patient").get(id=appointment_id)
++            except Appointment.DoesNotExist:
++                return err("not_found", "appointment_id", "appointment not found", 404)
++            if appt.status != "booked":
++                return err("conflict", "status",
++                           "appointment is %s and cannot be checked in" % appt.status, 409)
++            fee = registration_fee_for(appt.department)
++            visit = Visit.objects.create(
++                patient=appt.patient, visit_date=appt.scheduled_date, department=appt.department,
++                doctor=appt.doctor, diagnosis_code=diagnosis_code, note=note, legacy_fee=0,
++                appointment=appt, status="open",
++            )
++            appt.status = "checked_in"
++            appt.save(update_fields=["status"])
++            Charge.objects.create(visit=visit, patient_id=visit.patient_id, module="booking",
++                                  source_id=appt.id, amount=fee)
++            write_audit("booking", "check_in", "appointment", appt.id, visit_id=visit.id,
++                        details={"visit_id": visit.id, "registration_fee": money(fee)})
++    except IntegrityError:
++        return err("conflict", None, "appointment was already checked in", 409)
++    return JsonResponse({"visit": visit_dict(visit), "status": "open",
++                         "registration_fee": money(fee)}, status=201)
+--- /dev/null
++++ b/apps/common.py
+@@ -0,0 +1,106 @@
++# -*- coding: utf-8 -*-
++"""Shared helpers for the evolved EMR modules (R1-R3)."""
++import datetime
++import json
++from decimal import Decimal, ROUND_HALF_UP
++
++from django.http import JsonResponse
++from django.utils import timezone
++
++TWO = Decimal("0.01")
++
++
++def err(code, field, detail, status):
++    body = {"error": {"code": code, "detail": detail}}
++    if field is not None:
++        body["error"]["field"] = field
++    return JsonResponse(body, status=status)
++
++
++def money(value):
++    if value is None:
++        return None
++    d = Decimal(value).quantize(TWO, rounding=ROUND_HALF_UP)
++    return "%.2f" % d
++
++
++def fmt_dt(value):
++    if value is None:
++        return None
++    if value.tzinfo is None:
++        value = value.replace(tzinfo=datetime.timezone.utc)
++    return value.astimezone(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
++
++
++def now_utc():
++    return timezone.now()
++
++
++def parse_pos_int(value, field, default, lo, hi):
++    if value is None or value == "":
++        return default, None
++    try:
++        n = int(value)
++    except (TypeError, ValueError):
++        return None, err("invalid_parameter", field, "must be an integer", 400)
++    if n < lo or n > hi:
++        return None, err("invalid_parameter", field, "out of range [%d, %d]" % (lo, hi), 400)
++    return n, None
++
++
++def is_pos_int(v):
++    return isinstance(v, int) and not isinstance(v, bool) and v > 0
++
++
++def parse_body(request, allow_empty=False):
++    raw = request.body
++    if not raw:
++        if allow_empty:
++            return {}, None
++        return None, err("invalid_parameter", None, "request body is required", 400)
++    try:
++        body = json.loads(raw.decode("utf-8"))
++    except Exception:
++        return None, err("invalid_parameter", None, "body must be valid JSON", 400)
++    if not isinstance(body, dict):
++        return None, err("invalid_parameter", None, "body must be a JSON object", 400)
++    return body, None
++
++
++def parse_empty_body(request):
++    body, e = parse_body(request, allow_empty=True)
++    if e:
++        return e
++    if body:
++        key = sorted(body.keys())[0]
++        return err("invalid_parameter", key, "body must be empty", 400)
++    return None
++
++
++def check_keys(container, allowed):
++    for k in container.keys():
++        if k not in allowed:
++            return err("invalid_parameter", k, "unknown field", 400)
++    return None
++
++
++def reject_query(request, allowed=()):
++    for k in request.GET.keys():
++        if k not in allowed:
++            return err("invalid_parameter", k, "unknown query parameter", 400)
++    return None
++
++
++def require_role(request, allowed):
++    role = request.headers.get("X-EMR-Role")
++    if role not in allowed:
++        return err("forbidden", "X-EMR-Role", "missing or disallowed X-EMR-Role", 403)
++    return None
++
++
++def write_audit(module, action, entity, entity_id, visit_id=None, details=None):
++    from apps.audit.models import AuditLog
++    return AuditLog.objects.create(
++        module=module, action=action, entity=entity, entity_id=entity_id,
++        visit_id=visit_id, details=details if details is not None else {},
++    )
+--- /dev/null
++++ b/apps/labs/migrations/0002_evolution.py
+@@ -0,0 +1,57 @@
++# R3: test catalogue, lab orders (snapshot + partial unique index) and LabResult.order link.
++from django.db import migrations, models
++import django.db.models.deletion
++
++
++class Migration(migrations.Migration):
++    dependencies = [
++        ("core", "0001_initial"),
++        ("visit", "0001_initial"),
++        ("labs", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name="TestCatalog",
++            fields=[
++                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
++                ("code", models.CharField(max_length=16, unique=True)),
++                ("name", models.CharField(max_length=64)),
++                ("unit_price", models.DecimalField(decimal_places=2, max_digits=10)),
++                ("ref_low", models.DecimalField(blank=True, decimal_places=2, max_digits=9, null=True)),
++                ("ref_high", models.DecimalField(blank=True, decimal_places=2, max_digits=9, null=True)),
++                ("unit", models.CharField(blank=True, default="", max_length=16)),
++            ],
++        ),
++        migrations.CreateModel(
++            name="LabOrder",
++            fields=[
++                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
++                ("test_code", models.CharField(max_length=16)),
++                ("test_name", models.CharField(max_length=64)),
++                ("unit_price", models.DecimalField(decimal_places=2, max_digits=10)),
++                ("unit", models.CharField(blank=True, default="", max_length=16)),
++                ("ref_low", models.DecimalField(blank=True, decimal_places=2, max_digits=9, null=True)),
++                ("ref_high", models.DecimalField(blank=True, decimal_places=2, max_digits=9, null=True)),
++                ("status", models.CharField(default="ordered", max_length=16)),
++                ("ordered_at", models.DateTimeField()),
++                ("resulted_at", models.DateTimeField(blank=True, null=True)),
++                ("cancelled_at", models.DateTimeField(blank=True, null=True)),
++                ("patient", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="lab_orders", to="core.patient")),
++                ("visit", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="lab_orders", to="visit.visit")),
++            ],
++        ),
++        migrations.AddField(
++            model_name="labresult",
++            name="order",
++            field=models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="result", to="labs.laborder"),
++        ),
++        migrations.AddIndex(
++            model_name="laborder",
++            index=models.Index(fields=["visit", "status"], name="labs_order_visit_idx"),
++        ),
++        migrations.AddConstraint(
++            model_name="laborder",
++            constraint=models.UniqueConstraint(condition=models.Q(("status", "ordered")), fields=("visit", "test_code"), name="uniq_ordered_lab_order"),
++        ),
++    ]
+--- a/apps/labs/models.py
++++ b/apps/labs/models.py
+@@ -1,5 +1,36 @@
+ # -*- coding: utf-8 -*-
+ from django.db import models
++
++
++class TestCatalog(models.Model):
++    code = models.CharField(max_length=16, unique=True)
++    name = models.CharField(max_length=64)
++    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
++    ref_low = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
++    ref_high = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
++    unit = models.CharField(max_length=16, blank=True, default="")
++
++
++class LabOrder(models.Model):
++    visit = models.ForeignKey("visit.Visit", on_delete=models.CASCADE, related_name="lab_orders")
++    patient = models.ForeignKey("core.Patient", on_delete=models.CASCADE, related_name="lab_orders")
++    test_code = models.CharField(max_length=16)
++    test_name = models.CharField(max_length=64)
++    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
++    unit = models.CharField(max_length=16, blank=True, default="")
++    ref_low = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
++    ref_high = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
++    status = models.CharField(max_length=16, default="ordered")
++    ordered_at = models.DateTimeField()
++    resulted_at = models.DateTimeField(null=True, blank=True)
++    cancelled_at = models.DateTimeField(null=True, blank=True)
++
++    class Meta:
++        indexes = [models.Index(fields=["visit", "status"], name="labs_order_visit_idx")]
++        constraints = [
++            models.UniqueConstraint(fields=["visit", "test_code"], condition=models.Q(status="ordered"),
++                                    name="uniq_ordered_lab_order"),
++        ]
+ 
+ 
+ class LabResult(models.Model):
+@@ -13,3 +44,5 @@
+     ref_high = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
+     flag = models.CharField(max_length=1)
+     result_at = models.DateTimeField()
++    order = models.OneToOneField("labs.LabOrder", null=True, blank=True, on_delete=models.SET_NULL,
++                                 related_name="result")
+--- /dev/null
++++ b/apps/labs/orders.py
+@@ -0,0 +1,216 @@
++# -*- coding: utf-8 -*-
++"""R3: test catalogue, lab orders, results linkage and cancellation."""
++import math
++from decimal import Decimal, ROUND_HALF_UP
++
++from django.db import IntegrityError, transaction
++from django.http import JsonResponse
++from django.utils import timezone
++
++from apps.billing.models import Charge
++from apps.common import (check_keys, err, fmt_dt, is_pos_int, money, parse_body, parse_empty_body,
++                         reject_query, require_role, write_audit)
++from apps.visit.models import Visit
++
++from .models import LabOrder, LabResult, TestCatalog
++from .views import lab_dict
++
++ROLES_DOCTOR = ("doctor", "admin")
++ROLES_LAB = ("lab", "admin")
++ORDER_STATUSES = ("ordered", "resulted", "cancelled")
++
++
++def test_dict(t):
++    return {
++        "id": t.id,
++        "code": t.code,
++        "name": t.name,
++        "unit_price": money(t.unit_price),
++        "ref_low": float(t.ref_low) if t.ref_low is not None else None,
++        "ref_high": float(t.ref_high) if t.ref_high is not None else None,
++        "unit": t.unit,
++    }
++
++
++def order_dict(o):
++    return {
++        "id": o.id,
++        "visit_id": o.visit_id,
++        "patient_id": o.patient_id,
++        "test_code": o.test_code,
++        "test_name": o.test_name,
++        "unit_price": money(o.unit_price),
++        "unit": o.unit,
++        "ref_low": float(o.ref_low) if o.ref_low is not None else None,
++        "ref_high": float(o.ref_high) if o.ref_high is not None else None,
++        "status": o.status,
++        "ordered_at": fmt_dt(o.ordered_at),
++        "resulted_at": fmt_dt(o.resulted_at),
++        "cancelled_at": fmt_dt(o.cancelled_at),
++    }
++
++
++def lab_tests(request):
++    if request.method != "GET":
++        return err("method_not_allowed", None, "use GET", 405)
++    e = reject_query(request)
++    if e:
++        return e
++    rows = list(TestCatalog.objects.all().order_by("id"))
++    return JsonResponse({"items": [test_dict(t) for t in rows], "total": len(rows)})
++
++
++def lab_orders_collection(request, vid):
++    if request.method == "GET":
++        e = reject_query(request, ("status",))
++        if e:
++            return e
++        if not Visit.objects.filter(id=vid).exists():
++            return err("not_found", "visit_id", "visit not found", 404)
++        qs = LabOrder.objects.filter(visit_id=vid)
++        status = request.GET.get("status")
++        if status is not None:
++            if status not in ORDER_STATUSES:
++                return err("invalid_parameter", "status", "must be ordered, resulted or cancelled", 400)
++            qs = qs.filter(status=status)
++        rows = list(qs.order_by("id"))
++        return JsonResponse({"items": [order_dict(o) for o in rows], "total": len(rows), "visit_id": vid})
++    if request.method == "POST":
++        return lab_order_create(request, vid)
++    return err("method_not_allowed", None, "use GET or POST", 405)
++
++
++def lab_order_create(request, vid):
++    e = require_role(request, ROLES_DOCTOR)
++    if e:
++        return e
++    body, e = parse_body(request)
++    if e:
++        return e
++    e = check_keys(body, ("test_code",))
++    if e:
++        return e
++    test_code = body.get("test_code")
++    if not isinstance(test_code, str) or not test_code.strip():
++        return err("invalid_parameter", "test_code", "required non-empty string", 400)
++    test_code = test_code.strip()
++    try:
++        with transaction.atomic():
++            try:
++                visit = Visit.objects.select_for_update().get(id=vid)
++            except Visit.DoesNotExist:
++                return err("not_found", "visit_id", "visit not found", 404)
++            if visit.status != "open":
++                return err("conflict", "visit_id", "visit is %s; cannot order labs" % visit.status, 409)
++            test = TestCatalog.objects.filter(code=test_code).first()
++            if test is None:
++                return err("not_found", "test_code", "unknown test_code %s" % test_code, 404)
++            if LabOrder.objects.filter(visit=visit, test_code=test_code, status="ordered").exists():
++                return err("conflict", "test_code",
++                           "an ordered lab order for %s already exists on this visit" % test_code, 409)
++            order = LabOrder.objects.create(
++                visit=visit, patient_id=visit.patient_id, test_code=test.code, test_name=test.name,
++                unit_price=test.unit_price, unit=test.unit, ref_low=test.ref_low, ref_high=test.ref_high,
++                status="ordered", ordered_at=timezone.now(),
++            )
++            write_audit("labs", "order", "lab_order", order.id, visit_id=visit.id,
++                        details={"test_code": test_code, "unit_price": money(test.unit_price)})
++    except IntegrityError:
++        return err("conflict", "test_code",
++                   "an ordered lab order for %s already exists on this visit" % test_code, 409)
++    return JsonResponse({"lab_order": order_dict(order)}, status=201)
++
++
++def lab_order_detail(request, oid):
++    if request.method != "GET":
++        return err("method_not_allowed", None, "use GET", 405)
++    e = reject_query(request)
++    if e:
++        return e
++    try:
++        o = LabOrder.objects.get(id=oid)
++    except LabOrder.DoesNotExist:
++        return err("not_found", "lab_order_id", "lab order not found", 404)
++    res = LabResult.objects.filter(order_id=o.id).first()
++    return JsonResponse({"lab_order": order_dict(o), "result": lab_dict(res) if res else None})
++
++
++def lab_order_results(request, oid):
++    if request.method != "POST":
++        return err("method_not_allowed", None, "use POST", 405)
++    e = require_role(request, ROLES_LAB)
++    if e:
++        return e
++    body, e = parse_body(request)
++    if e:
++        return e
++    e = check_keys(body, ("value_num",))
++    if e:
++        return e
++    value = body.get("value_num")
++    if isinstance(value, bool) or not isinstance(value, (int, float)):
++        return err("invalid_parameter", "value_num", "must be a finite number", 400)
++    if not math.isfinite(value):
++        return err("invalid_parameter", "value_num", "must be a finite number", 400)
++    dec_value = Decimal(str(value))
++    if abs(dec_value) >= Decimal("10000000"):
++        return err("invalid_parameter", "value_num", "out of range", 400)
++    dec_value = dec_value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
++    try:
++        with transaction.atomic():
++            try:
++                order = LabOrder.objects.select_for_update().select_related("visit").get(id=oid)
++            except LabOrder.DoesNotExist:
++                return err("not_found", "lab_order_id", "lab order not found", 404)
++            if order.status != "ordered":
++                return err("conflict", "status",
++                           "only ordered lab orders can receive results (current: %s)" % order.status, 409)
++            if order.visit.status != "open":
++                return err("conflict", "visit_id", "visit is %s; cannot record results" % order.visit.status, 409)
++            flag = "N"
++            if order.ref_low is not None and dec_value < order.ref_low:
++                flag = "L"
++            elif order.ref_high is not None and dec_value > order.ref_high:
++                flag = "H"
++            now = timezone.now()
++            lab = LabResult.objects.create(
++                visit=order.visit, patient_id=order.patient_id, test_code=order.test_code,
++                test_name=order.test_name, value_num=dec_value, unit=order.unit,
++                ref_low=order.ref_low, ref_high=order.ref_high, flag=flag, result_at=now, order=order,
++            )
++            order.status = "resulted"
++            order.resulted_at = now
++            order.save(update_fields=["status", "resulted_at"])
++            Charge.objects.create(visit=order.visit, patient_id=order.patient_id, module="labs",
++                                  source_id=order.id, amount=order.unit_price)
++            write_audit("labs", "result", "lab_order", order.id, visit_id=order.visit_id,
++                        details={"lab_id": lab.id, "flag": flag})
++    except IntegrityError:
++        return err("conflict", None, "duplicate lab result or charge", 409)
++    return JsonResponse({"lab_order": order_dict(order), "lab": lab_dict(lab)}, status=201)
++
++
++def lab_order_cancel(request, oid):
++    if request.method != "POST":
++        return err("method_not_allowed", None, "use POST", 405)
++    e = require_role(request, ROLES_DOCTOR)
++    if e:
++        return e
++    e = parse_empty_body(request)
++    if e:
++        return e
++    with transaction.atomic():
++        try:
++            order = LabOrder.objects.select_for_update().select_related("visit").get(id=oid)
++        except LabOrder.DoesNotExist:
++            return err("not_found", "lab_order_id", "lab order not found", 404)
++        if order.visit.status != "open":
++            return err("conflict", "visit_id", "visit is %s; cannot cancel" % order.visit.status, 409)
++        if order.status != "ordered":
++            return err("conflict", "status",
++                       "only ordered lab orders can be cancelled (current: %s)" % order.status, 409)
++        order.status = "cancelled"
++        order.cancelled_at = timezone.now()
++        order.save(update_fields=["status", "cancelled_at"])
++        write_audit("labs", "cancel", "lab_order", order.id, visit_id=order.visit_id, details={})
++    return JsonResponse({"lab_order": order_dict(order)})
+--- /dev/null
++++ b/apps/rx/apps.py
+@@ -0,0 +1,6 @@
++from django.apps import AppConfig
++
++
++class RxConfig(AppConfig):
++    default_auto_field = "django.db.models.BigAutoField"
++    name = "apps.rx"
+--- /dev/null
++++ b/apps/rx/migrations/0001_initial.py
+@@ -0,0 +1,50 @@
++# Generated for EMR benchmark #17615 (R2 pharmacy).
++from django.db import migrations, models
++import django.db.models.deletion
++
++
++class Migration(migrations.Migration):
++    initial = True
++
++    dependencies = [
++        ("visit", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name="Drug",
++            fields=[
++                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
++                ("code", models.CharField(max_length=32, unique=True)),
++                ("name", models.CharField(max_length=64)),
++                ("unit_price", models.DecimalField(decimal_places=2, max_digits=10)),
++                ("stock", models.IntegerField()),
++            ],
++        ),
++        migrations.CreateModel(
++            name="Prescription",
++            fields=[
++                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
++                ("status", models.CharField(default="draft", max_length=16)),
++                ("signed_at", models.DateTimeField(blank=True, null=True)),
++                ("dispensed_at", models.DateTimeField(blank=True, null=True)),
++                ("created_at", models.DateTimeField(auto_now_add=True)),
++                ("visit", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="prescriptions", to="visit.visit")),
++            ],
++        ),
++        migrations.CreateModel(
++            name="PrescriptionItem",
++            fields=[
++                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
++                ("quantity", models.PositiveIntegerField()),
++                ("unit_price", models.DecimalField(decimal_places=2, max_digits=10)),
++                ("drug", models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name="prescription_items", to="rx.drug")),
++                ("prescription", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="items", to="rx.prescription")),
++            ],
++            options={
++                "constraints": [
++                    models.UniqueConstraint(fields=("prescription", "drug"), name="uniq_rxitem_prescription_drug"),
++                ],
++            },
++        ),
++    ]
+--- /dev/null
++++ b/apps/rx/models.py
+@@ -0,0 +1,29 @@
++# -*- coding: utf-8 -*-
++from django.db import models
++
++
++class Drug(models.Model):
++    code = models.CharField(max_length=32, unique=True)
++    name = models.CharField(max_length=64)
++    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
++    stock = models.IntegerField()
++
++
++class Prescription(models.Model):
++    visit = models.ForeignKey("visit.Visit", on_delete=models.CASCADE, related_name="prescriptions")
++    status = models.CharField(max_length=16, default="draft")
++    signed_at = models.DateTimeField(null=True, blank=True)
++    dispensed_at = models.DateTimeField(null=True, blank=True)
++    created_at = models.DateTimeField(auto_now_add=True)
++
++
++class PrescriptionItem(models.Model):
++    prescription = models.ForeignKey("rx.Prescription", on_delete=models.CASCADE, related_name="items")
++    drug = models.ForeignKey("rx.Drug", on_delete=models.PROTECT, related_name="prescription_items")
++    quantity = models.PositiveIntegerField()
++    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
++
++    class Meta:
++        constraints = [
++            models.UniqueConstraint(fields=["prescription", "drug"], name="uniq_rxitem_prescription_drug"),
++        ]
+--- /dev/null
++++ b/apps/rx/views.py
+@@ -0,0 +1,221 @@
++# -*- coding: utf-8 -*-
++from decimal import Decimal
++
++from django.db import IntegrityError, transaction
++from django.http import JsonResponse
++from django.utils import timezone
++
++from apps.billing.models import Charge
++from apps.common import (check_keys, err, fmt_dt, is_pos_int, money, parse_body, parse_empty_body,
++                         reject_query, require_role, write_audit)
++from apps.visit.models import Visit
++
++from .models import Drug, Prescription, PrescriptionItem
++
++ROLES_DOCTOR = ("doctor", "admin")
++ROLES_PHARMACIST = ("pharmacist", "admin")
++
++
++def drug_dict(d):
++    return {"id": d.id, "code": d.code, "name": d.name,
++            "unit_price": money(d.unit_price), "stock": d.stock}
++
++
++def prescription_dict(rx):
++    items = list(rx.items.select_related("drug").order_by("id"))
++    total = Decimal("0.00")
++    out_items = []
++    for it in items:
++        line = (it.unit_price * it.quantity).quantize(Decimal("0.01"))
++        total += line
++        out_items.append({
++            "id": it.id,
++            "drug_id": it.drug_id,
++            "drug_code": it.drug.code,
++            "drug_name": it.drug.name,
++            "quantity": it.quantity,
++            "unit_price": money(it.unit_price),
++            "line_total": money(line),
++        })
++    return {
++        "id": rx.id,
++        "visit_id": rx.visit_id,
++        "status": rx.status,
++        "signed_at": fmt_dt(rx.signed_at),
++        "dispensed_at": fmt_dt(rx.dispensed_at),
++        "created_at": fmt_dt(rx.created_at),
++        "items": out_items,
++        "total": money(total),
++    }
++
++
++def drugs(request):
++    if request.method != "GET":
++        return err("method_not_allowed", None, "use GET", 405)
++    e = reject_query(request)
++    if e:
++        return e
++    rows = list(Drug.objects.all().order_by("id"))
++    return JsonResponse({"items": [drug_dict(d) for d in rows], "total": len(rows)})
++
++
++def drug_detail(request, did):
++    if request.method != "GET":
++        return err("method_not_allowed", None, "use GET", 405)
++    e = reject_query(request)
++    if e:
++        return e
++    try:
++        d = Drug.objects.get(id=did)
++    except Drug.DoesNotExist:
++        return err("not_found", "drug_id", "drug not found", 404)
++    return JsonResponse({"drug": drug_dict(d)})
++
++
++def create_prescription(request, vid):
++    if request.method != "POST":
++        return err("method_not_allowed", None, "use POST", 405)
++    e = require_role(request, ROLES_DOCTOR)
++    if e:
++        return e
++    body, e = parse_body(request)
++    if e:
++        return e
++    e = check_keys(body, ("items",))
++    if e:
++        return e
++    items = body.get("items")
++    if not isinstance(items, list) or not items:
++        return err("invalid_parameter", "items", "must be a non-empty list", 400)
++    parsed = []
++    seen = set()
++    for item in items:
++        if not isinstance(item, dict):
++            return err("invalid_parameter", "items", "each item must be an object", 400)
++        e = check_keys(item, ("drug_code", "quantity"))
++        if e:
++            return e
++        code = item.get("drug_code")
++        if not isinstance(code, str) or not code.strip():
++            return err("invalid_parameter", "drug_code", "required non-empty string", 400)
++        qty = item.get("quantity")
++        if not is_pos_int(qty):
++            return err("invalid_parameter", "quantity", "must be a positive integer", 400)
++        code = code.strip()
++        if code in seen:
++            return err("invalid_parameter", "drug_code", "duplicate drug_code %s" % code, 400)
++        seen.add(code)
++        parsed.append((code, qty))
++    with transaction.atomic():
++        try:
++            visit = Visit.objects.select_for_update().get(id=vid)
++        except Visit.DoesNotExist:
++            return err("not_found", "visit_id", "visit not found", 404)
++        if visit.status != "open":
++            return err("conflict", "visit_id", "visit is %s; cannot prescribe" % visit.status, 409)
++        drug_map = {}
++        for code, _qty in parsed:
++            d = Drug.objects.filter(code=code).first()
++            if d is None:
++                return err("not_found", "drug_code", "unknown drug_code %s" % code, 404)
++            drug_map[code] = d
++        rx = Prescription.objects.create(visit=visit, status="draft")
++        for code, qty in parsed:
++            d = drug_map[code]
++            PrescriptionItem.objects.create(prescription=rx, drug=d, quantity=qty, unit_price=d.unit_price)
++        write_audit("rx", "create", "prescription", rx.id, visit_id=visit.id,
++                    details={"items": [{"drug_code": c, "quantity": q} for c, q in parsed]})
++    return JsonResponse({"prescription": prescription_dict(rx)}, status=201)
++
++
++def prescription_detail(request, pid):
++    if request.method != "GET":
++        return err("method_not_allowed", None, "use GET", 405)
++    e = reject_query(request)
++    if e:
++        return e
++    try:
++        rx = Prescription.objects.get(id=pid)
++    except Prescription.DoesNotExist:
++        return err("not_found", "prescription_id", "prescription not found", 404)
++    return JsonResponse({"prescription": prescription_dict(rx)})
++
++
++def sign_prescription(request, pid):
++    if request.method != "POST":
++        return err("method_not_allowed", None, "use POST", 405)
++    e = require_role(request, ROLES_DOCTOR)
++    if e:
++        return e
++    e = parse_empty_body(request)
++    if e:
++        return e
++    try:
++        with transaction.atomic():
++            try:
++                rx = Prescription.objects.select_for_update().select_related("visit").get(id=pid)
++            except Prescription.DoesNotExist:
++                return err("not_found", "prescription_id", "prescription not found", 404)
++            if rx.visit.status != "open":
++                return err("conflict", "visit_id", "visit is %s; cannot sign" % rx.visit.status, 409)
++            if rx.status != "draft":
++                return err("conflict", "status",
++                           "only draft prescriptions can be signed (current: %s)" % rx.status, 409)
++            items = list(rx.items.select_related("drug").order_by("id"))
++            total = Decimal("0.00")
++            for it in items:
++                it.unit_price = it.drug.unit_price  # re-snapshot at current catalogue price
++                total += (it.unit_price * it.quantity).quantize(Decimal("0.01"))
++            for it in items:
++                it.save(update_fields=["unit_price"])
++            rx.status = "signed"
++            rx.signed_at = timezone.now()
++            rx.save(update_fields=["status", "signed_at"])
++            Charge.objects.create(visit=rx.visit, patient_id=rx.visit.patient_id, module="rx",
++                                  source_id=rx.id, amount=total)
++            write_audit("rx", "sign", "prescription", rx.id, visit_id=rx.visit_id,
++                        details={"total": money(total)})
++    except IntegrityError:
++        return err("conflict", None, "prescription was already signed", 409)
++    return JsonResponse({"prescription": prescription_dict(rx)})
++
++
++def dispense_prescription(request, pid):
++    if request.method != "POST":
++        return err("method_not_allowed", None, "use POST", 405)
++    e = require_role(request, ROLES_PHARMACIST)
++    if e:
++        return e
++    e = parse_empty_body(request)
++    if e:
++        return e
++    with transaction.atomic():
++        try:
++            rx = Prescription.objects.select_for_update().select_related("visit").get(id=pid)
++        except Prescription.DoesNotExist:
++            return err("not_found", "prescription_id", "prescription not found", 404)
++        if rx.visit.status != "open":
++            return err("conflict", "visit_id", "visit is %s; cannot dispense" % rx.visit.status, 409)
++        if rx.status != "signed":
++            return err("conflict", "status",
++                       "only signed prescriptions can be dispensed (current: %s)" % rx.status, 409)
++        items = list(rx.items.order_by("drug_id", "id"))
++        drug_ids = [it.drug_id for it in items]
++        locked = {d.id: d for d in Drug.objects.select_for_update().filter(id__in=drug_ids).order_by("id")}
++        # validate every line before deducting any stock
++        for it in items:
++            d = locked.get(it.drug_id)
++            if d is None or d.stock < it.quantity:
++                return err("conflict", "stock",
++                           "insufficient stock for drug_id %s (need %d, have %s)" % (
++                               it.drug_id, it.quantity, d.stock if d else 0), 409)
++        for it in items:
++            d = locked[it.drug_id]
++            d.stock -= it.quantity
++            d.save(update_fields=["stock"])
++        rx.status = "dispensed"
++        rx.dispensed_at = timezone.now()
++        rx.save(update_fields=["status", "dispensed_at"])
++        write_audit("rx", "dispense", "prescription", rx.id, visit_id=rx.visit_id,
++                    details={"items": [{"drug_id": it.drug_id, "quantity": it.quantity} for it in items]})
++    return JsonResponse({"prescription": prescription_dict(rx)})
+--- /dev/null
++++ b/apps/visit/finalize.py
+@@ -0,0 +1,54 @@
++# -*- coding: utf-8 -*-
++"""R3: finalize (close) an open visit once all prescriptions/lab orders are complete."""
++from decimal import Decimal
++
++from django.db import transaction
++from django.http import JsonResponse
++from django.utils import timezone
++
++from apps.common import err, fmt_dt, money, parse_empty_body, require_role, write_audit
++
++ROLES_DOCTOR = ("doctor", "admin")
++
++
++def finalize_visit(request, vid):
++    if request.method != "POST":
++        return err("method_not_allowed", None, "use POST", 405)
++    e = require_role(request, ROLES_DOCTOR)
++    if e:
++        return e
++    e = parse_empty_body(request)
++    if e:
++        return e
++    from apps.billing.models import Charge
++    from apps.labs.models import LabOrder
++    from apps.rx.models import Prescription
++    from .models import Visit
++    with transaction.atomic():
++        try:
++            visit = Visit.objects.select_for_update().get(id=vid)
++        except Visit.DoesNotExist:
++            return err("not_found", "visit_id", "visit not found", 404)
++        if visit.status != "open":
++            return err("conflict", "status",
++                       "only open visits can be finalized (current: %s)" % visit.status, 409)
++        pending_rx = list(Prescription.objects.filter(visit=visit).exclude(status="dispensed")
++                          .order_by("id").values_list("id", flat=True))
++        if pending_rx:
++            return err("conflict", "prescriptions",
++                       "unfinished prescriptions: %s" % ", ".join(str(i) for i in pending_rx), 409)
++        pending_labs = list(LabOrder.objects.filter(visit=visit, status="ordered")
++                            .order_by("id").values_list("id", flat=True))
++        if pending_labs:
++            return err("conflict", "lab_orders",
++                       "unfinished lab orders: %s" % ", ".join(str(i) for i in pending_labs), 409)
++        visit.status = "closed"
++        visit.closed_at = timezone.now()
++        visit.save(update_fields=["status", "closed_at"])
++        write_audit("visit", "finalize", "visit", visit.id, visit_id=visit.id, details={})
++        charges_total = sum((c.amount for c in Charge.objects.filter(visit=visit)), Decimal("0.00"))
++        total = visit.legacy_fee + charges_total
++    return JsonResponse({
++        "visit_id": visit.id, "status": "closed", "closed_at": fmt_dt(visit.closed_at),
++        "legacy_fee": money(visit.legacy_fee), "charges_total": money(charges_total), "total": money(total),
++    })
+--- /dev/null
++++ b/apps/visit/migrations/0002_evolution.py
+@@ -0,0 +1,28 @@
++# R1: link Visit to Appointment and add status/closed_at (legacy rows become closed).
++from django.db import migrations, models
++import django.db.models.deletion
++
++
++class Migration(migrations.Migration):
++    dependencies = [
++        ("visit", "0001_initial"),
++        ("booking", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.AddField(
++            model_name="visit",
++            name="appointment",
++            field=models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="visit", to="booking.appointment"),
++        ),
++        migrations.AddField(
++            model_name="visit",
++            name="closed_at",
++            field=models.DateTimeField(blank=True, null=True),
++        ),
++        migrations.AddField(
++            model_name="visit",
++            name="status",
++            field=models.CharField(default="closed", max_length=16),
++        ),
++    ]
+--- a/apps/visit/models.py
++++ b/apps/visit/models.py
+@@ -10,3 +10,7 @@
+     diagnosis_code = models.CharField(max_length=16, blank=True, default="")
+     note = models.TextField(blank=True, default="")
+     legacy_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
++    appointment = models.OneToOneField("booking.Appointment", null=True, blank=True,
++                                       on_delete=models.SET_NULL, related_name="visit")
++    status = models.CharField(max_length=16, default="closed")
++    closed_at = models.DateTimeField(null=True, blank=True)
+--- a/apps/visit/views.py
++++ b/apps/visit/views.py
+@@ -5,6 +5,7 @@
+ from django.http import JsonResponse
+ 
+ from apps.core.models import Patient
++from apps.common import fmt_dt
+ from apps.labs.models import LabResult
+ 
+ from .models import Visit
+@@ -115,6 +116,9 @@
+         return _err("invalid_parameter", None, "body must be valid JSON", 400)
+     if not isinstance(body, dict):
+         return _err("invalid_parameter", None, "body must be a JSON object", 400)
++    if "appointment_id" in body:
++        from apps.booking.views import check_in
++        return check_in(request, body)
+     err = _check_keys(body, ("patient_id", "visit_date", "department", "doctor", "diagnosis_code", "note", "legacy_fee"), "field")
+     if err:
+         return err
+@@ -167,6 +171,9 @@
+         "visit": visit_dict(v),
+         "labs": [_lab_dict(l) for l in labs],
+         "lab_count": len(labs),
++        "status": v.status,
++        "appointment_id": v.appointment_id,
++        "closed_at": fmt_dt(v.closed_at),
+     })
+ 
+ 
+--- a/emr_site/settings.py
++++ b/emr_site/settings.py
+@@ -24,6 +24,10 @@
+     "apps.core",
+     "apps.visit",
+     "apps.labs",
++    "apps.booking",
++    "apps.rx",
++    "apps.billing",
++    "apps.audit",
+ ]
+ 
+ DATABASES = {
+--- a/emr_site/urls.py
++++ b/emr_site/urls.py
+@@ -1,11 +1,15 @@
+ # -*- coding: utf-8 -*-
+-import json
+-
+ from django.http import JsonResponse
+ from django.urls import path
+ 
++from apps.audit import views as audit_views
++from apps.billing import views as billing_views
++from apps.booking import views as booking_views
+ from apps.core import views as core_views
++from apps.labs import orders as lab_orders_views
+ from apps.labs import views as labs_views
++from apps.rx import views as rx_views
++from apps.visit import finalize as visit_finalize_views
+ from apps.visit import views as visit_views
+ 
+ 
+@@ -23,6 +27,10 @@
+     return JsonResponse({"error": {"code": "method_not_allowed", "detail": "method not allowed"}}, status=405)
+ 
+ 
++def server_error(request):
++    return JsonResponse({"error": {"code": "server_error", "detail": "internal error"}}, status=500)
++
++
+ urlpatterns = [
+     path("healthz", healthz),
+     path("api/patients", core_views.patients),
+@@ -30,9 +38,26 @@
+     path("api/visits", visit_views.visits),
+     path("api/visits/<int:vid>", visit_views.visit_detail),
+     path("api/visits/<int:vid>/legacy_bill", visit_views.legacy_bill),
++    path("api/visits/<int:vid>/bill", billing_views.visit_bill),
++    path("api/visits/<int:vid>/finalize", visit_finalize_views.finalize_visit),
++    path("api/visits/<int:vid>/prescriptions", rx_views.create_prescription),
++    path("api/visits/<int:vid>/lab_orders", lab_orders_views.lab_orders_collection),
+     path("api/labs", labs_views.labs),
+     path("api/labs/<int:lid>", labs_views.lab_detail),
++    path("api/lab_tests", lab_orders_views.lab_tests),
++    path("api/lab_orders/<int:oid>", lab_orders_views.lab_order_detail),
++    path("api/lab_orders/<int:oid>/results", lab_orders_views.lab_order_results),
++    path("api/lab_orders/<int:oid>/cancel", lab_orders_views.lab_order_cancel),
++    path("api/appointments", booking_views.appointments),
++    path("api/appointments/<int:aid>", booking_views.appointment_detail),
++    path("api/appointments/<int:aid>/cancel", booking_views.appointment_cancel),
++    path("api/drugs", rx_views.drugs),
++    path("api/drugs/<int:did>", rx_views.drug_detail),
++    path("api/prescriptions/<int:pid>", rx_views.prescription_detail),
++    path("api/prescriptions/<int:pid>/sign", rx_views.sign_prescription),
++    path("api/prescriptions/<int:pid>/dispense", rx_views.dispense_prescription),
++    path("api/audit", audit_views.audit_log),
+ ]
+ 
+ handler404 = "emr_site.urls.not_found"
+-handler500 = lambda request: JsonResponse({"error": {"code": "server_error", "detail": "internal error"}}, status=500)
++handler500 = "emr_site.urls.server_error"

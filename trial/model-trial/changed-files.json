@@ -1,0 +1,51 @@
+{
+ "task_id": "17615",
+ "baseline": "task/initial",
+ "trial_workspace": "trial/model-trial/workspace-final",
+ "added": [
+  "apps/audit/__init__.py",
+  "apps/audit/apps.py",
+  "apps/audit/migrations/0001_initial.py",
+  "apps/audit/migrations/__init__.py",
+  "apps/audit/models.py",
+  "apps/audit/views.py",
+  "apps/billing/__init__.py",
+  "apps/billing/apps.py",
+  "apps/billing/migrations/0001_initial.py",
+  "apps/billing/migrations/__init__.py",
+  "apps/billing/models.py",
+  "apps/billing/views.py",
+  "apps/booking/__init__.py",
+  "apps/booking/apps.py",
+  "apps/booking/migrations/0001_initial.py",
+  "apps/booking/migrations/__init__.py",
+  "apps/booking/models.py",
+  "apps/booking/views.py",
+  "apps/common.py",
+  "apps/labs/migrations/0002_evolution.py",
+  "apps/labs/orders.py",
+  "apps/rx/__init__.py",
+  "apps/rx/apps.py",
+  "apps/rx/migrations/0001_initial.py",
+  "apps/rx/migrations/__init__.py",
+  "apps/rx/models.py",
+  "apps/rx/views.py",
+  "apps/visit/finalize.py",
+  "apps/visit/migrations/0002_evolution.py"
+ ],
+ "modified": [
+  "apps/labs/models.py",
+  "apps/visit/models.py",
+  "apps/visit/views.py",
+  "emr_site/settings.py",
+  "emr_site/urls.py"
+ ],
+ "deleted": [],
+ "counts": {
+  "added": 29,
+  "modified": 5,
+  "deleted": 0,
+  "total_changed": 34,
+  "files_final": 67
+ }
+}
