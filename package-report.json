@@ -1,0 +1,303 @@
+{
+ "package": "clawhunt-17615-b4-cross-module-emr",
+ "parts": {
+  "provenance": {
+   "checks": [
+    {
+     "detail": "",
+     "item": "README.md present (>=400 chars)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "SOURCES.md present (>=400 chars)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "THIRD-PARTY.md present (>=400 chars)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "UNIQUENESS.md present (>=400 chars)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "LICENSE: MIT + explicit bilingual AI training / evaluation / rewrite permission",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "SOURCES.md: original + synthetic data + no real data / credentials / PII",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tools/check_package.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tools/make_manifest.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tools/mutate_tests.py present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "task.toml present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "instruction.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "environment/Dockerfile present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "solution/solve.sh present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "tests/test.sh present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "milestones/milestones.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "milestones/milestones.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "milestones/dag.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "trial/TRIAL.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "trial/trial.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "audit/ANTI_CHEAT.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "audit/anti_cheat_checks.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/timeline.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/tokens.json present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/timestamps.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "records/tokens.md present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "5 milestone checkpoint scripts present",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "logs/check_package.log shows 4/4 parts present",
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "solution": {
+   "checks": [
+    {
+     "detail": "missing: ",
+     "item": "reference workspace files present (baseline + booking/rx/billing/audit + migrations)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "reference markers: role gate, row locks, tamper rejection, finalize preconditions, triggers/constraints",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "reference settings/urls register booking/rx/billing/audit and all evolved routes",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "legacy tests, gen_data, seed, ensure_db, manage.py byte-identical initial vs reference",
+     "ok": true
+    },
+    {
+     "detail": "bytes=76322",
+     "item": "solution/reference-solution.patch present and covers all new apps + migrations (heuristic)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "solution/DESIGN.md with module/root-cause/concurrency/migration/verifier notes",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "solution/BENCHMARKS.md with measured 55/55, 9/55, killed=12 and variant numbers",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "reference README describes evolved R1-R3 system (and legacy baseline)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "reference views expose the evolved endpoints (prescriptions/sign/dispense/lab_orders/audit_logs)",
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "task": {
+   "checks": [
+    {
+     "detail": "",
+     "item": "task/TASK.md: R1-R3 rounds + roles + allowed/forbidden + finalize contract",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "task/docs BASELINE/changes/repro present with real measured numbers",
+     "ok": true
+    },
+    {
+     "detail": "missing: ",
+     "item": "initial workspace files present (Django project + scripts + legacy tests)",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "initial really lacks the evolved apps/migrations/routes & keeps 15 legacy tests",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "legacy tests, gen_data.py and seed.py byte-identical between initial and reference",
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "verification": {
+   "checks": [
+    {
+     "detail": "items=32 cats=['功能', '定量', '视觉']",
+     "item": "rubric.json: >=25 yes/no items covering 视觉/功能/定量 with method+evidence",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "rubric.md present and mirrors rubric.json (>1500 chars, mentions 视觉/功能/定量/是/否)",
+     "ok": true
+    },
+    {
+     "detail": "missing: ",
+     "item": "verifier core files, goldens and 4 reports present",
+     "ok": true
+    },
+    {
+     "detail": "ids=['ALT', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'] bad=[]",
+     "item": "9 discrimination variants present (ALT + S1-S8) with variant.json + overlay files",
+     "ok": true
+    },
+    {
+     "detail": "total=55 passed=55 failed=0",
+     "item": "verifier/report.json: reference 55/55 PASS with exact id set",
+     "ok": true
+    },
+    {
+     "detail": "total=55 passed=9 failed=46 match=True",
+     "item": "verifier/starter-report.json: initial 9/55 FAIL with exactly L01-L09 passing",
+     "ok": true
+    },
+    {
+     "detail": "ids=['ALT', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'] alt_ok=True shorts_ok=True vrep_ok=True",
+     "item": "verifier/discrimination-report.json: ALT 55/55 PASS, S1-S8 each FAIL & hit must_fail",
+     "ok": true
+    },
+    {
+     "detail": "total=12 killed=12 alive=0",
+     "item": "verifier/mutation-report.json: 12 logic mutants, all killed (alive=0)",
+     "ok": true
+    },
+    {
+     "detail": "missing: ",
+     "item": "logs/: required raw logs present & non-empty",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "logs show 55/55 reference, 9/55 initial, ALL OK discrimination, killed=12 alive=0, clean-repro: OK",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "logs/trial.log shows empty/partial/full tiers and logs/milestones.log shows 5/5 checkpoints OK",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "item": "verifier harness is black-box: never imports target apps/emr_site; uses HTTP + psycopg",
+     "ok": true
+    }
+   ],
+   "ok": true
+  }
+ },
+ "policy": "b4-cross-module-emr-17615-v1",
+ "summary": {
+  "checks_passed": 53,
+  "checks_total": 53,
+  "manifest": {
+   "extra": 0,
+   "files": 281,
+   "mismatched": 0,
+   "missing": 0
+  },
+  "parts_present": 4,
+  "parts_total": 4
+ }
+}

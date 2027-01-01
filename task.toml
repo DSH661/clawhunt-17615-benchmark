@@ -1,0 +1,29 @@
+version = "1.0"
+
+[metadata]
+name = "emr-cross-module-evolution-17615"
+display_name = "EMR 医疗电子病历跨模块功能演进"
+task_id = "17615"
+source_order = "#08602"
+author_name = "EMR benchmark authors (W4)"
+difficulty = "expert"
+category = "cross-module-evolution"
+domain = "healthcare-emr"
+task_type = "harbor-ultra-long-horizon"
+tags = ["django", "postgresql", "emr", "cross-module", "migrations", "state-machine", "audit", "billing", "ultra-long-horizon"]
+description = "Evolve a working Django 5.2 + PostgreSQL 16 EMR v1 baseline through three cross-module requirement rounds (appointments/check-in -> prescriptions/dispensing/billing/append-only audit -> lab catalog/orders/results/visit finalization) without breaking 15 legacy contract tests; 55-check independent black-box verifier + 9 discrimination variants + 12 killed mutants."
+
+[verifier]
+entrypoint = "tests/test.sh"
+checks = 55
+timeout_seconds = 1200
+
+[environment]
+dockerfile = "environment/Dockerfile"
+image = "emr-benchmark-17615:latest"
+cpus = 2
+memory_mb = 2048
+storage_mb = 2048
+
+[agent]
+timeout_seconds = 28800
