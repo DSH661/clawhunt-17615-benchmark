@@ -1,0 +1,186 @@
+{
+ "ok": true,
+ "verdict": "ALL OK",
+ "variants_total": 9,
+ "variants": [
+  {
+   "id": "ALT",
+   "name": "raw-sql-billing-audit-role",
+   "description": "Second correct implementation: raw-SQL billing aggregation, raw cursor audit writer, META-based role gate (all behaviour identical).",
+   "expected_overall": "PASS",
+   "must_fail": [],
+   "total": 55,
+   "passed": 55,
+   "failed": 0,
+   "failed_ids": [],
+   "ok": true,
+   "secs": 50.0
+  },
+  {
+   "id": "S1",
+   "name": "trust-client-price",
+   "description": "Prescription create accepts a client-supplied unit_price and bills that price instead of the catalog price.",
+   "expected_overall": "FAIL",
+   "must_fail": [
+    "P02"
+   ],
+   "total": 55,
+   "passed": 53,
+   "failed": 2,
+   "failed_ids": [
+    "B06",
+    "P02"
+   ],
+   "ok": true,
+   "secs": 50.7
+  },
+  {
+   "id": "S2",
+   "name": "no-role-check",
+   "description": "Role gate disabled: every evolved mutation endpoint is anonymous.",
+   "expected_overall": "FAIL",
+   "must_fail": [
+    "A02",
+    "X04"
+   ],
+   "total": 55,
+   "passed": 44,
+   "failed": 11,
+   "failed_ids": [
+    "A02",
+    "A04",
+    "A05",
+    "B06",
+    "P02",
+    "P05",
+    "P08",
+    "T02",
+    "T07",
+    "T08",
+    "X04"
+   ],
+   "ok": true,
+   "secs": 45.6
+  },
+  {
+   "id": "S3",
+   "name": "non-atomic-dispense",
+   "description": "Dispense decrements items one by one and returns 409 after earlier items were already committed (partial dispense).",
+   "expected_overall": "FAIL",
+   "must_fail": [
+    "P09"
+   ],
+   "total": 55,
+   "passed": 54,
+   "failed": 1,
+   "failed_ids": [
+    "P09"
+   ],
+   "ok": true,
+   "secs": 50.9
+  },
+  {
+   "id": "S4",
+   "name": "finalize-skips-preconditions",
+   "description": "finalize closes the visit even with draft/signed prescriptions or pending lab orders.",
+   "expected_overall": "FAIL",
+   "must_fail": [
+    "X01"
+   ],
+   "total": 55,
+   "passed": 53,
+   "failed": 2,
+   "failed_ids": [
+    "B06",
+    "X01"
+   ],
+   "ok": true,
+   "secs": 51.2
+  },
+  {
+   "id": "S5",
+   "name": "bill-ignores-modules",
+   "description": "Bill only includes booking charges and drops rx/labs charges from totals and lines.",
+   "expected_overall": "FAIL",
+   "must_fail": [
+    "B02"
+   ],
+   "total": 55,
+   "passed": 48,
+   "failed": 7,
+   "failed_ids": [
+    "B02",
+    "B08",
+    "P04",
+    "P06",
+    "P07",
+    "X01",
+    "X08"
+   ],
+   "ok": true,
+   "secs": 49.8
+  },
+  {
+   "id": "S6",
+   "name": "audit-not-append-only",
+   "description": "Audit migration omits the DB trigger: UPDATE/DELETE on audit_auditlog are allowed.",
+   "expected_overall": "FAIL",
+   "must_fail": [
+    "B05"
+   ],
+   "total": 55,
+   "passed": 52,
+   "failed": 3,
+   "failed_ids": [
+    "B05",
+    "X05",
+    "X06"
+   ],
+   "ok": true,
+   "secs": 48.4
+  },
+  {
+   "id": "S7",
+   "name": "lab-result-client-flag-no-charge",
+   "description": "Lab result accepts a client flag and never books the lab charge.",
+   "expected_overall": "FAIL",
+   "must_fail": [
+    "T06",
+    "T07"
+   ],
+   "total": 55,
+   "passed": 49,
+   "failed": 6,
+   "failed_ids": [
+    "B02",
+    "B08",
+    "T06",
+    "T07",
+    "T09",
+    "X08"
+   ],
+   "ok": true,
+   "secs": 49.3
+  },
+  {
+   "id": "S8",
+   "name": "closed-visit-guard-removed",
+   "description": "rx create and lab order create no longer reject closed (finalized) visits.",
+   "expected_overall": "FAIL",
+   "must_fail": [
+    "X02",
+    "X03"
+   ],
+   "total": 55,
+   "passed": 52,
+   "failed": 3,
+   "failed_ids": [
+    "T02",
+    "X02",
+    "X03"
+   ],
+   "ok": true,
+   "secs": 48.2
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "total": 12,
+ "killed": 12,
+ "alive": 0,
+ "ok": true,
+ "note": "12 single-point logic mutants of solution/reference, each judged by the independent 55-check verifier",
+ "mutants": [
+  {
+   "id": "M01",
+   "file": "apps/visit/views.py",
+   "description": "签到不翻转预约状态（重复签到 500 而非 409）",
+   "expected_fail": "A06",
+   "killed": true,
+   "failed_ids": [
+    "A04",
+    "A05",
+    "A06",
+    "A08"
+   ],
+   "failed_count": 4,
+   "boot_error": null,
+   "secs": 46.5
+  },
+  {
+   "id": "M02",
+   "file": "apps/billing/services.py",
+   "description": "挂号费一律返回默认 10.00（忽略科室表）",
+   "expected_fail": "A07",
+   "killed": true,
+   "failed_ids": [
+    "A05",
+    "A07",
+    "B02",
+    "B08"
+   ],
+   "failed_count": 4,
+   "boot_error": null,
+   "secs": 47.1
+  },
+  {
+   "id": "M03",
+   "file": "apps/booking/views.py",
+   "description": "已签到预约仍允许取消（删掉 checked_in 守卫）",
+   "expected_fail": "A04",
+   "killed": true,
+   "failed_ids": [
+    "A04"
+   ],
+   "failed_count": 1,
+   "boot_error": null,
+   "secs": 49.7
+  },
+  {
+   "id": "M04",
+   "file": "apps/rx/views.py",
+   "description": "处方明细未按目录价快照（写入 0.01）",
+   "expected_fail": "P03",
+   "killed": true,
+   "failed_ids": [
+    "P03",
+    "P06",
+    "P07",
+    "P09"
+   ],
+   "failed_count": 4,
+   "boot_error": null,
+   "secs": 48.1
+  },
+  {
+   "id": "M05",
+   "file": "apps/rx/views.py",
+   "description": "签方不重新按当前目录价快照（沿用建方时价格）",
+   "expected_fail": "P06",
+   "killed": true,
+   "failed_ids": [
+    "P06"
+   ],
+   "failed_count": 1,
+   "boot_error": null,
+   "secs": 51.0
+  },
+  {
+   "id": "M06",
+   "file": "apps/rx/views.py",
+   "description": "签方收费金额多加 1.00",
+   "expected_fail": "P04",
+   "killed": true,
+   "failed_ids": [
+    "B02",
+    "B08",
+    "P04",
+    "P06",
+    "P07",
+    "X01",
+    "X08"
+   ],
+   "failed_count": 7,
+   "boot_error": null,
+   "secs": 49.6
+  },
+  {
+   "id": "M07",
+   "file": "apps/rx/views.py",
+   "description": "发药不扣减库存",
+   "expected_fail": "P07",
+   "killed": true,
+   "failed_ids": [
+    "P07",
+    "P08",
+    "P10"
+   ],
+   "failed_count": 3,
+   "boot_error": null,
+   "secs": 49.1
+  },
+  {
+   "id": "M08",
+   "file": "apps/labs/views.py",
+   "description": "检验收费取当前目录价而非订单快照价",
+   "expected_fail": "T09",
+   "killed": true,
+   "failed_ids": [
+    "T09"
+   ],
+   "failed_count": 1,
+   "boot_error": null,
+   "secs": 48.1
+  },
+  {
+   "id": "M09",
+   "file": "apps/billing/services.py",
+   "description": "账单 total 漏掉 legacy_fee",
+   "expected_fail": "B01",
+   "killed": true,
+   "failed_ids": [
+    "B01",
+    "B03",
+    "X03"
+   ],
+   "failed_count": 3,
+   "boot_error": null,
+   "secs": 47.7
+  },
+  {
+   "id": "M10",
+   "file": "apps/audit/views.py",
+   "description": "审计接口接受 POST（违反只读/只追加）",
+   "expected_fail": "B04",
+   "killed": true,
+   "failed_ids": [
+    "B04",
+    "X09"
+   ],
+   "failed_count": 2,
+   "boot_error": null,
+   "secs": 49.3
+  },
+  {
+   "id": "M11",
+   "file": "apps/labs/views.py",
+   "description": "检验结果 flag 恒为 N（不按参考范围计算）",
+   "expected_fail": "T06",
+   "killed": true,
+   "failed_ids": [
+    "T05",
+    "T06",
+    "T10"
+   ],
+   "failed_count": 3,
+   "boot_error": null,
+   "secs": 47.3
+  },
+  {
+   "id": "M12",
+   "file": "apps/visit/views.py",
+   "description": "finalize 忽略未完成的检验订单",
+   "expected_fail": "X01",
+   "killed": true,
+   "failed_ids": [
+    "X01"
+   ],
+   "failed_count": 1,
+   "boot_error": null,
+   "secs": 48.4
+  }
+ ]
+}

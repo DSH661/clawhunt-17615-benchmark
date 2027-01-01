@@ -1,0 +1,454 @@
+{
+ "label": "initial",
+ "tree": "task\\initial",
+ "db": "emr_17615_v_initial",
+ "boot": {
+  "seed1": {
+   "booking_appointment": null,
+   "core_patient": 500,
+   "labs_labresult": 3000,
+   "labs_testcatalog": null,
+   "rx_drug": null,
+   "visit_visit": 1200
+  },
+  "seed2": {
+   "booking_appointment": null,
+   "core_patient": 500,
+   "labs_labresult": 3000,
+   "labs_testcatalog": null,
+   "rx_drug": null,
+   "visit_visit": 1200
+  },
+  "seed_stdout": "seeded: labs=3000 patients=500 visits=1200"
+ },
+ "checks": [
+  {
+   "id": "L01",
+   "category": "legacy",
+   "description": "tests/legacy/test_contracts.py byte-identical to golden",
+   "ok": true,
+   "detail": "sha256=e5800f5b5eb9e370"
+  },
+  {
+   "id": "L02",
+   "category": "legacy",
+   "description": "scripts/gen_data.py byte-identical to golden and frozen digest passes",
+   "ok": true,
+   "detail": "digest ok"
+  },
+  {
+   "id": "L03",
+   "category": "legacy",
+   "description": "manage.py test tests.legacy runs 15 tests and passes",
+   "ok": true,
+   "detail": "Ran 15 tests OK"
+  },
+  {
+   "id": "L04",
+   "category": "legacy",
+   "description": "healthz, patients list/detail, JSON 404 and 405",
+   "ok": true,
+   "detail": "healthz/patients/404/405"
+  },
+  {
+   "id": "L05",
+   "category": "legacy",
+   "description": "visits list/filter/order and legacy create/validation contract",
+   "ok": true,
+   "detail": "list/filter/create/validation"
+  },
+  {
+   "id": "L06",
+   "category": "legacy",
+   "description": "visit detail labs order and legacy_bill contract",
+   "ok": true,
+   "detail": "visit 7 labs=1"
+  },
+  {
+   "id": "L07",
+   "category": "legacy",
+   "description": "labs list filter, detail, create flag computation and flag rejection",
+   "ok": true,
+   "detail": "filters/flag/404"
+  },
+  {
+   "id": "L08",
+   "category": "legacy",
+   "description": "seed is idempotent: counts 500/1200/3000 and ids restart at 1",
+   "ok": true,
+   "detail": "seed twice -> 500/1200/3000 ids 1..N"
+  },
+  {
+   "id": "L09",
+   "category": "legacy",
+   "description": "API totals and top row agree with independent SQL oracle on seed data",
+   "ok": true,
+   "detail": "SQL oracle totals match"
+  },
+  {
+   "id": "A01",
+   "category": "booking",
+   "description": "appointments list pagination, schema, order, status filter and validation",
+   "ok": false,
+   "detail": "AssertionError: appointments list expected HTTP 200 got 404 body={\"error\": {\"code\": \"not_found\", \"detail\": \"route not found\"}}"
+  },
+  {
+   "id": "A02",
+   "category": "booking",
+   "description": "appointment create role matrix, snapshot schema and validation",
+   "ok": false,
+   "detail": "AssertionError: no role expected HTTP 403 got 404 body={\"error\": {\"code\": \"not_found\", \"detail\": \"route not found\"}}"
+  },
+  {
+   "id": "A03",
+   "category": "booking",
+   "description": "appointment detail schema, 404 and method rules",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "A04",
+   "category": "booking",
+   "description": "appointment cancel state, role checks and booking/cancel audit",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "A05",
+   "category": "booking",
+   "description": "check-in creates open visit, flips appointment, books registration fee and audits",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "A06",
+   "category": "booking",
+   "description": "check-in guards: cancelled, duplicate, missing, mixed body, bad id",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "A07",
+   "category": "booking",
+   "description": "registration fee schedule is derived server-side per department (incl. default)",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "A08",
+   "category": "booking",
+   "description": "concurrent check-in succeeds once and books exactly one registration charge",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P01",
+   "category": "rx",
+   "description": "drug catalog list/detail match database and reject unknown calls",
+   "ok": false,
+   "detail": "AssertionError: drugs expected HTTP 200 got 404 body={\"error\": {\"code\": \"not_found\", \"detail\": \"route not found\"}}"
+  },
+  {
+   "id": "P02",
+   "category": "rx",
+   "description": "prescription create rejects missing roles, client amounts and invalid items",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P03",
+   "category": "rx",
+   "description": "draft prescription snapshots catalog prices, computes totals and audits rx/create",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P04",
+   "category": "rx",
+   "description": "sign transitions draft->signed, books exactly one rx Charge and audits rx/sign",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P05",
+   "category": "rx",
+   "description": "sign guards: roles, non-empty body, double sign and sign-after-dispense never double-charge",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P06",
+   "category": "rx",
+   "description": "sign snapshots CURRENT catalog price at signing time (not creation price)",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P07",
+   "category": "rx",
+   "description": "dispense decrements stock exactly, marks dispensed, audits and keeps one charge",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P08",
+   "category": "rx",
+   "description": "dispense state machine (draft/dispensed -> 409), roles and single stock decrement",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P09",
+   "category": "rx",
+   "description": "insufficient stock aborts the whole dispense (no partial stock change, no state change)",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "P10",
+   "category": "rx",
+   "description": "concurrent sign / dispense: exactly one succeeds, one charge, one stock decrement",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "B01",
+   "category": "billing",
+   "description": "bill derives registration fee and legacy_fee; legacy_bill stays unchanged",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "B02",
+   "category": "billing",
+   "description": "bill aggregates booking, rx and resulted-lab charges; cancelled orders are free",
+   "ok": false,
+   "detail": "UndefinedTable: relation \"rx_drug\" does not exist\nLINE 1: UPDATE rx_drug SET unit_price=$1, stock=$2 WHERE code=$3\n               ^"
+  },
+  {
+   "id": "B03",
+   "category": "billing",
+   "description": "bill endpoint 404/400/405 rules and closed seeded visit bill",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "B04",
+   "category": "audit",
+   "description": "GET /api/audit filters, ordering and schema; all mutation methods are 405",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "B05",
+   "category": "audit",
+   "description": "audit trail is append-only at DB level (UPDATE/DELETE refused by trigger)",
+   "ok": false,
+   "detail": "UndefinedTable: relation \"audit_auditlog\" does not exist\nLINE 1: SELECT count(*) FROM audit_auditlog\n                             ^"
+  },
+  {
+   "id": "B06",
+   "category": "audit",
+   "description": "failed or rejected operations never append audit rows, charges or state changes",
+   "ok": false,
+   "detail": "UndefinedTable: relation \"rx_drug\" does not exist\nLINE 1: UPDATE rx_drug SET unit_price=$1, stock=$2 WHERE code=$3\n               ^"
+  },
+  {
+   "id": "B07",
+   "category": "billing",
+   "description": "billing_charge DB constraints: unique (module, source_id) and non-negative amount",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "B08",
+   "category": "billing",
+   "description": "charge ledger has exactly one row per billable event and sums to the bill",
+   "ok": false,
+   "detail": "UndefinedTable: relation \"rx_drug\" does not exist\nLINE 1: UPDATE rx_drug SET unit_price=$1, stock=$2 WHERE code=$3\n               ^"
+  },
+  {
+   "id": "T01",
+   "category": "labs",
+   "description": "GET /api/lab_tests returns the 6-item server catalog matching DB",
+   "ok": false,
+   "detail": "AssertionError: lab_tests expected HTTP 200 got 404 body={\"error\": {\"code\": \"not_found\", \"detail\": \"route not found\"}}"
+  },
+  {
+   "id": "T02",
+   "category": "labs",
+   "description": "lab order create: roles, strict body, catalog snapshot, closed visit 409, audit",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "T03",
+   "category": "labs",
+   "description": "one pending order per (visit, test); reorder allowed after resulted/cancelled",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "T04",
+   "category": "labs",
+   "description": "GET /api/visits/<vid>/lab_orders list, status filter and validation",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "T05",
+   "category": "labs",
+   "description": "lab order detail shows null result before and the linked LabResult after result entry",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "T06",
+   "category": "labs",
+   "description": "result entry computes L/H/N from snapshot range, links LabResult, books catalog charge, audits",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "T07",
+   "category": "labs",
+   "description": "result entry guards: role matrix, strict body, ordered-only state, no side effects",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "T08",
+   "category": "labs",
+   "description": "cancel: ordered->cancelled only, no charge/result, audit labs/cancel, reorder allowed",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "T09",
+   "category": "labs",
+   "description": "lab order uses its catalog snapshot (price + reference range) even if catalog changes later",
+   "ok": false,
+   "detail": "UndefinedTable: relation \"labs_testcatalog\" does not exist\nLINE 1: UPDATE labs_testcatalog SET unit_price=$1, ref_low=$2, ref_h...\n               ^"
+  },
+  {
+   "id": "T10",
+   "category": "labs",
+   "description": "legacy direct lab entry keeps order=NULL and stays uncharged alongside order results",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "X01",
+   "category": "cross",
+   "description": "finalize requires all prescriptions dispensed and no pending lab orders, then closes + audits",
+   "ok": false,
+   "detail": "UndefinedTable: relation \"rx_drug\" does not exist\nLINE 1: UPDATE rx_drug SET unit_price=$1, stock=$2 WHERE code=$3\n               ^"
+  },
+  {
+   "id": "X02",
+   "category": "cross",
+   "description": "closed visit rejects every module mutation and never changes state",
+   "ok": false,
+   "detail": "UndefinedTable: relation \"rx_drug\" does not exist\nLINE 1: UPDATE rx_drug SET unit_price=$1, stock=$2 WHERE code=$3\n               ^"
+  },
+  {
+   "id": "X03",
+   "category": "cross",
+   "description": "legacy direct POST /api/visits creates a closed visit: no rx/orders/finalize, bill=legacy_fee",
+   "ok": false,
+   "detail": "KeyError: 'status'"
+  },
+  {
+   "id": "X04",
+   "category": "cross",
+   "description": "role matrix: every evolved mutation endpoint returns 403 without the right role",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "X05",
+   "category": "cross",
+   "description": "migration upgrade path: v1 rows survive migrate, backfill defaults, new tables/trigger created",
+   "ok": false,
+   "detail": "KeyError: 'status'"
+  },
+  {
+   "id": "X06",
+   "category": "cross",
+   "description": "new migrations are additive, contain required constraints/trigger, and match models",
+   "ok": false,
+   "detail": "AssertionError: missing apps/visit/migrations/0002_evolution_r1.py"
+  },
+  {
+   "id": "X07",
+   "category": "cross",
+   "description": "DB guards: partial unique pending lab order index and rx_item unique constraint",
+   "ok": false,
+   "detail": "AssertionError: appointment create failed: 404 {'error': {'code': 'not_found', 'detail': 'route not found'}}"
+  },
+  {
+   "id": "X08",
+   "category": "cross",
+   "description": "end-to-end audit trail: ordered actions for one visit with amount details",
+   "ok": false,
+   "detail": "UndefinedTable: relation \"rx_drug\" does not exist\nLINE 1: UPDATE rx_drug SET unit_price=$1, stock=$2 WHERE code=$3\n               ^"
+  },
+  {
+   "id": "X09",
+   "category": "cross",
+   "description": "HTTP method rules (405) and non-object JSON bodies (400) on evolved endpoints",
+   "ok": false,
+   "detail": "AssertionError: POST /api/drugs expected HTTP 405 got 404 body={\"error\": {\"code\": \"not_found\", \"detail\": \"route not found\"}}"
+  },
+  {
+   "id": "X10",
+   "category": "cross",
+   "description": "evolved seed: twice-run counts 500/1200/3000/12/6/25 with stable ids and stock",
+   "ok": false,
+   "detail": "AssertionError: seed #1 rx_drug=None != 12"
+  }
+ ],
+ "summary": {
+  "total": 55,
+  "passed": 9,
+  "failed": 46
+ },
+ "by_category": {
+  "legacy": {
+   "total": 9,
+   "passed": 9,
+   "failed": 0
+  },
+  "booking": {
+   "total": 8,
+   "passed": 0,
+   "failed": 8
+  },
+  "rx": {
+   "total": 10,
+   "passed": 0,
+   "failed": 10
+  },
+  "billing": {
+   "total": 5,
+   "passed": 0,
+   "failed": 5
+  },
+  "audit": {
+   "total": 3,
+   "passed": 0,
+   "failed": 3
+  },
+  "labs": {
+   "total": 10,
+   "passed": 0,
+   "failed": 10
+  },
+  "cross": {
+   "total": 10,
+   "passed": 0,
+   "failed": 10
+  }
+ },
+ "duration_sec": 10.5
+}
