@@ -1,0 +1,7 @@
+[1/4 task] 5/5 checks OK
+[2/4 solution] 9/9 checks OK
+[3/4 verification] 12/12 checks OK
+[4/4 provenance] 27/27 checks OK
+4/4 parts present
+manifest: ok (281 files, 0 missing, 0 extra, 0 mismatched)
+wrote package-report.json

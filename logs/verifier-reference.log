@@ -1,0 +1,58 @@
+[verifier] db emr_17615_v_reference recreated
+[verifier] PASS L01  tests/legacy/test_contracts.py byte-identical to golden
+[verifier] PASS L02  scripts/gen_data.py byte-identical to golden and frozen digest passes
+[verifier] PASS L03  manage.py test tests.legacy runs 15 tests and passes
+[verifier] PASS L04  healthz, patients list/detail, JSON 404 and 405
+[verifier] PASS L05  visits list/filter/order and legacy create/validation contract
+[verifier] PASS L06  visit detail labs order and legacy_bill contract
+[verifier] PASS L07  labs list filter, detail, create flag computation and flag rejection
+[verifier] PASS L08  seed is idempotent: counts 500/1200/3000 and ids restart at 1
+[verifier] PASS L09  API totals and top row agree with independent SQL oracle on seed data
+[verifier] PASS A01  appointments list pagination, schema, order, status filter and validation
+[verifier] PASS A02  appointment create role matrix, snapshot schema and validation
+[verifier] PASS A03  appointment detail schema, 404 and method rules
+[verifier] PASS A04  appointment cancel state, role checks and booking/cancel audit
+[verifier] PASS A05  check-in creates open visit, flips appointment, books registration fee and audits
+[verifier] PASS A06  check-in guards: cancelled, duplicate, missing, mixed body, bad id
+[verifier] PASS A07  registration fee schedule is derived server-side per department (incl. default)
+[verifier] PASS A08  concurrent check-in succeeds once and books exactly one registration charge
+[verifier] PASS P01  drug catalog list/detail match database and reject unknown calls
+[verifier] PASS P02  prescription create rejects missing roles, client amounts and invalid items
+[verifier] PASS P03  draft prescription snapshots catalog prices, computes totals and audits rx/create
+[verifier] PASS P04  sign transitions draft->signed, books exactly one rx Charge and audits rx/sign
+[verifier] PASS P05  sign guards: roles, non-empty body, double sign and sign-after-dispense never double-charge
+[verifier] PASS P06  sign snapshots CURRENT catalog price at signing time (not creation price)
+[verifier] PASS P07  dispense decrements stock exactly, marks dispensed, audits and keeps one charge
+[verifier] PASS P08  dispense state machine (draft/dispensed -> 409), roles and single stock decrement
+[verifier] PASS P09  insufficient stock aborts the whole dispense (no partial stock change, no state change)
+[verifier] PASS P10  concurrent sign / dispense: exactly one succeeds, one charge, one stock decrement
+[verifier] PASS B01  bill derives registration fee and legacy_fee; legacy_bill stays unchanged
+[verifier] PASS B02  bill aggregates booking, rx and resulted-lab charges; cancelled orders are free
+[verifier] PASS B03  bill endpoint 404/400/405 rules and closed seeded visit bill
+[verifier] PASS B04  GET /api/audit filters, ordering and schema; all mutation methods are 405
+[verifier] PASS B05  audit trail is append-only at DB level (UPDATE/DELETE refused by trigger)
+[verifier] PASS B06  failed or rejected operations never append audit rows, charges or state changes
+[verifier] PASS B07  billing_charge DB constraints: unique (module, source_id) and non-negative amount
+[verifier] PASS B08  charge ledger has exactly one row per billable event and sums to the bill
+[verifier] PASS T01  GET /api/lab_tests returns the 6-item server catalog matching DB
+[verifier] PASS T02  lab order create: roles, strict body, catalog snapshot, closed visit 409, audit
+[verifier] PASS T03  one pending order per (visit, test); reorder allowed after resulted/cancelled
+[verifier] PASS T04  GET /api/visits/<vid>/lab_orders list, status filter and validation
+[verifier] PASS T05  lab order detail shows null result before and the linked LabResult after result entry
+[verifier] PASS T06  result entry computes L/H/N from snapshot range, links LabResult, books catalog charge, audits
+[verifier] PASS T07  result entry guards: role matrix, strict body, ordered-only state, no side effects
+[verifier] PASS T08  cancel: ordered->cancelled only, no charge/result, audit labs/cancel, reorder allowed
+[verifier] PASS T09  lab order uses its catalog snapshot (price + reference range) even if catalog changes later
+[verifier] PASS T10  legacy direct lab entry keeps order=NULL and stays uncharged alongside order results
+[verifier] PASS X01  finalize requires all prescriptions dispensed and no pending lab orders, then closes + audits
+[verifier] PASS X02  closed visit rejects every module mutation and never changes state
+[verifier] PASS X03  legacy direct POST /api/visits creates a closed visit: no rx/orders/finalize, bill=legacy_fee
+[verifier] PASS X04  role matrix: every evolved mutation endpoint returns 403 without the right role
+[verifier] db emr_17615_v_reference_up recreated
+[verifier] PASS X05  migration upgrade path: v1 rows survive migrate, backfill defaults, new tables/trigger created
+[verifier] PASS X06  new migrations are additive, contain required constraints/trigger, and match models
+[verifier] PASS X07  DB guards: partial unique pending lab order index and rx_item unique constraint
+[verifier] PASS X08  end-to-end audit trail: ordered actions for one visit with amount details
+[verifier] PASS X09  HTTP method rules (405) and non-object JSON bodies (400) on evolved endpoints
+[verifier] PASS X10  evolved seed: twice-run counts 500/1200/3000/12/6/25 with stable ids and stock
+[verifier] done reference: 55/55 passed, 0 failed [audit:3/3 billing:5/5 booking:8/8 cross:10/10 labs:10/10 legacy:9/9 rx:10/10] in 50.1s -> verifier/report.json

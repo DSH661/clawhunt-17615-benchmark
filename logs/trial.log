@@ -1,0 +1,6 @@
+trial generated 2027-01-01T16:59:26Z
+tier empty   overall=FAIL passed=9/55 failed=46 elapsed=10.5s
+tier partial overall=FAIL passed=54/55 failed=1 elapsed=50.9s
+tier full    overall=PASS passed=55/55 failed=0 elapsed=50.1s
+model_trial session=ses_d2df27756ffeOR6c7vEWc8MQuC model=opencode-go/deepseek-v4.1-flash#max overall=FAIL passed=44/55 duration=48.0s
+TRIAL empty=FAIL partial=FAIL full=PASS model_trial=FAIL -> OK

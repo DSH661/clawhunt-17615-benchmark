@@ -1,0 +1,13 @@
+[KILLED] M01 签到不翻转预约状态（重复签到 500 而非 409） -> failed=['A04', 'A05', 'A06', 'A08'] (46.5s)
+[KILLED] M02 挂号费一律返回默认 10.00（忽略科室表） -> failed=['A05', 'A07', 'B02', 'B08'] (47.1s)
+[KILLED] M03 已签到预约仍允许取消（删掉 checked_in 守卫） -> failed=['A04'] (49.7s)
+[KILLED] M04 处方明细未按目录价快照（写入 0.01） -> failed=['P03', 'P06', 'P07', 'P09'] (48.1s)
+[KILLED] M05 签方不重新按当前目录价快照（沿用建方时价格） -> failed=['P06'] (51.0s)
+[KILLED] M06 签方收费金额多加 1.00 -> failed=['B02', 'B08', 'P04', 'P06', 'P07', 'X01', 'X08'] (49.6s)
+[KILLED] M07 发药不扣减库存 -> failed=['P07', 'P08', 'P10'] (49.1s)
+[KILLED] M08 检验收费取当前目录价而非订单快照价 -> failed=['T09'] (48.1s)
+[KILLED] M09 账单 total 漏掉 legacy_fee -> failed=['B01', 'B03', 'X03'] (47.7s)
+[KILLED] M10 审计接口接受 POST（违反只读/只追加） -> failed=['B04', 'X09'] (49.3s)
+[KILLED] M11 检验结果 flag 恒为 N（不按参考范围计算） -> failed=['T05', 'T06', 'T10'] (47.3s)
+[KILLED] M12 finalize 忽略未完成的检验订单 -> failed=['X01'] (48.4s)
+mutation: total=12 killed=12 alive=0

@@ -1,0 +1,6 @@
+$ git -c core.autocrlf=false apply solution/reference-solution.patch (on fresh copy of task/initial)
+returncode=0
+
+files_in_applied=66 files_in_reference=66
+only_in_applied=[] only_in_reference=[] mismatched=[]
+PATCH-APPLY: OK (byte-identical to solution/reference)

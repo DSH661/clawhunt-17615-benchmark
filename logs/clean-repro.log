@@ -1,0 +1,5 @@
+git apply rc=0 
+apply files=66 reference files=66 mismatched=0 only_applied=[] only_reference=[]
+legacy tests rc=0 ran15=True ok=True
+verifier clean workspace: 55/55 passed, failed=0 (rc=0)
+clean-repro: OK
