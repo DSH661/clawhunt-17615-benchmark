@@ -1,0 +1,14 @@
+{
+ "id": "S8",
+ "name": "closed-visit-guard-removed",
+ "description": "rx create and lab order create no longer reject closed (finalized) visits.",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "X02",
+  "X03"
+ ],
+ "files": [
+  "apps/labs/views.py",
+  "apps/rx/views.py"
+ ]
+}
