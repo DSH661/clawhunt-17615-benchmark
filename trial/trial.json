@@ -1,0 +1,248 @@
+{
+ "task_id": "17615",
+ "generated_at": "2027-01-01T16:59:26Z",
+ "note": "empty/partial/full tiers are scripted solve attempts judged by the independent 55-check verifier on real PostgreSQL 16.10; model_trial (if present) is one independent bounded model session that only saw TASK.md + task/initial.",
+ "tiers": [
+  {
+   "tier": "empty",
+   "description": "untouched task/initial v1 baseline (no evolution implemented)",
+   "source": "verifier/starter-report.json",
+   "overall": "FAIL",
+   "passed": 9,
+   "total": 55,
+   "failed": 46,
+   "failed_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "P10",
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "X01",
+    "X02",
+    "X03",
+    "X04",
+    "X05",
+    "X06",
+    "X07",
+    "X08",
+    "X09",
+    "X10"
+   ],
+   "elapsed_seconds": 10.5,
+   "by_category": {
+    "legacy": {
+     "total": 9,
+     "passed": 9,
+     "failed": 0
+    },
+    "booking": {
+     "total": 8,
+     "passed": 0,
+     "failed": 8
+    },
+    "rx": {
+     "total": 10,
+     "passed": 0,
+     "failed": 10
+    },
+    "billing": {
+     "total": 5,
+     "passed": 0,
+     "failed": 5
+    },
+    "audit": {
+     "total": 3,
+     "passed": 0,
+     "failed": 3
+    },
+    "labs": {
+     "total": 10,
+     "passed": 0,
+     "failed": 10
+    },
+    "cross": {
+     "total": 10,
+     "passed": 0,
+     "failed": 10
+    }
+   }
+  },
+  {
+   "tier": "partial",
+   "description": "strongest shortcut variant S3 (non-atomic-dispense) — closest incomplete implementation",
+   "source": "verifier/discrimination-report.json#S3",
+   "overall": "FAIL",
+   "passed": 54,
+   "total": 55,
+   "failed": 1,
+   "failed_ids": [
+    "P09"
+   ],
+   "elapsed_seconds": 50.9,
+   "by_category": null
+  },
+  {
+   "tier": "full",
+   "description": "reference solution (R1+R2+R3 complete)",
+   "source": "verifier/report.json",
+   "overall": "PASS",
+   "passed": 55,
+   "total": 55,
+   "failed": 0,
+   "failed_ids": [],
+   "elapsed_seconds": 50.1,
+   "by_category": {
+    "legacy": {
+     "total": 9,
+     "passed": 9,
+     "failed": 0
+    },
+    "booking": {
+     "total": 8,
+     "passed": 8,
+     "failed": 0
+    },
+    "rx": {
+     "total": 10,
+     "passed": 10,
+     "failed": 0
+    },
+    "billing": {
+     "total": 5,
+     "passed": 5,
+     "failed": 0
+    },
+    "audit": {
+     "total": 3,
+     "passed": 3,
+     "failed": 0
+    },
+    "labs": {
+     "total": 10,
+     "passed": 10,
+     "failed": 0
+    },
+    "cross": {
+     "total": 10,
+     "passed": 10,
+     "failed": 0
+    }
+   }
+  }
+ ],
+ "model_trial": {
+  "overall": "FAIL",
+  "passed": 44,
+  "total": 55,
+  "failed": 11,
+  "failed_ids": [
+   "A01",
+   "A02",
+   "A03",
+   "B05",
+   "B07",
+   "P03",
+   "T01",
+   "X05",
+   "X06",
+   "X07",
+   "X08"
+  ],
+  "by_category": {
+   "legacy": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0
+   },
+   "booking": {
+    "total": 8,
+    "passed": 5,
+    "failed": 3
+   },
+   "rx": {
+    "total": 10,
+    "passed": 9,
+    "failed": 1
+   },
+   "billing": {
+    "total": 5,
+    "passed": 4,
+    "failed": 1
+   },
+   "audit": {
+    "total": 3,
+    "passed": 2,
+    "failed": 1
+   },
+   "labs": {
+    "total": 10,
+    "passed": 9,
+    "failed": 1
+   },
+   "cross": {
+    "total": 10,
+    "passed": 6,
+    "failed": 4
+   }
+  },
+  "boot_error": null,
+  "duration_sec": 48.0,
+  "session_id": "ses_d2df27756ffeOR6c7vEWc8MQuC",
+  "model": "opencode-go/deepseek-v4.1-flash#max",
+  "runner": "independent subagent session (fresh context) in sandbox with TASK.md + task/initial only; bounded prompt <=30 tool calls",
+  "scope_note": "Time-boxed independent attempt: model was asked to implement as much of R1->R2->R3 as possible within ~15 min / <=30 tool calls and to skip servers/heavy PostgreSQL operations; only the sandbox workspace was scored.",
+  "changed_files_count": 34,
+  "session_duration_sec": 320.2,
+  "tokens_input": 30879,
+  "tokens_output": 24970,
+  "tokens_reasoning": 41047,
+  "tokens_cache_read": 757760,
+  "tokens_cache_write": 0,
+  "cost": 0.0,
+  "tool_calls_total": 27,
+  "tool_calls": {
+   "read": 4,
+   "ctx_batch": 1,
+   "ctx_search": 3,
+   "execute": 1,
+   "ctx_execute": 14,
+   "grep": 1,
+   "write": 3
+  },
+  "messages_total": 21
+ },
+ "timestamps": {
+  "generated_utc": "2027-01-01T16:59:26Z"
+ }
+}
