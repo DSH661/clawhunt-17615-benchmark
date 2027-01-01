@@ -1,0 +1,12 @@
+{
+ "id": "S4",
+ "name": "finalize-skips-preconditions",
+ "description": "finalize closes the visit even with draft/signed prescriptions or pending lab orders.",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "X01"
+ ],
+ "files": [
+  "apps/visit/views.py"
+ ]
+}
